@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div
+        class="flex flex-col md:flex-row justify-between items-center bg-base-100 p-6 rounded-box shadow-sm border border-base-200">
+        <div>
+            <h1 class="text-3xl font-bold text-primary">College Dashboard</h1>
+            <p class="text-base-content/70 mt-1">
+                Welcome, <span class="font-semibold text-base-content">{{ user.username }}</span>
+                from <span class="badge badge-primary badge-outline">{{ user.college.name }}</span>
+            </p>
+        </div>
+        <div class="flex gap-3 mt-4 md:mt-0">
+            <a href="{% url 'upload_students' %}" class="btn btn-primary">
+                <i class="bi bi-cloud-upload"></i> Upload CSV
+            </a>
+            <a href="{% url 'student_list' %}" class="btn btn-neutral">
+                <i class="bi bi-people"></i> Manage Students
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="stats shadow border border-base-200">
+            <div class="stat">
+                <div class="stat-figure text-primary">
+                    <i class="bi bi-mortarboard fs-1"></i>
+                </div>
+                <div class="stat-title">Total Students</div>
+                <div class="stat-value text-primary">{{ students_count }}</div>
+                <div class="stat-desc">Registered in your college</div>
+            </div>
+        </div>
+
+        <div class="stats shadow border border-base-200">
+            <div class="stat">
+                <div class="stat-figure text-secondary">
+                    <i class="bi bi-card-checklist fs-1"></i>
+                </div>
+                <div class="stat-title">Active Exams</div>
+                <div class="stat-value text-secondary">{{ active_exams_count }}</div>
+                <div class="stat-desc">Currently ongoing</div>
+            </div>
+        </div>
+
+        <div class="stats shadow border border-base-200">
+            <div class="stat">
+                <div class="stat-figure text-accent">
+                    <i class="bi bi-graph-up fs-1"></i>
+                </div>
+                <div class="stat-title">Placement Avg</div>
+                <div class="stat-value text-accent">{{ avg_performance }}%</div>
+                <div class="stat-desc">Performance metric</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions / Recent Activity Placeholder -->
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <h2 class="card-title text-lg border-b pb-2 mb-4">Quick Actions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="{% url 'upload_students' %}"
+                    class="card bg-base-200 hover:bg-base-300 transition-colors p-4 rounded-xl flex items-center gap-4 cursor-pointer">
+                    <div class="p-3 bg-success/10 text-success rounded-full">
+                        <i class="bi bi-file-earmark-spreadsheet fs-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold">Bulk Student Upload</h3>
+                        <p class="text-sm opacity-70">Add new batches via CSV file</p>
+                    </div>
+                </a>
+                <a href="{% url 'student_list' %}"
+                    class="card bg-base-200 hover:bg-base-300 transition-colors p-4 rounded-xl flex items-center gap-4 cursor-pointer">
+                    <div class="p-3 bg-info/10 text-info rounded-full">
+                        <i class="bi bi-table fs-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold">View Directory</h3>
+                        <p class="text-sm opacity-70">Search and filter student records</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

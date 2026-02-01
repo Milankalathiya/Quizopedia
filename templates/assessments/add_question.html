@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-8">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold">Add Question</h1>
+        <p class="opacity-70">Assessment: <span class="text-primary font-semibold">{{ assessment.title }}</span></p>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Question Text -->
+                <div class="form-control w-full mb-4">
+                    <label class="label">
+                        <span class="label-text font-bold">Question Text</span>
+                    </label>
+                    <textarea name="{{ form.text.name }}" class="textarea textarea-bordered h-24 text-base"
+                        placeholder="Enter the question here..." required>{{ form.text.value|default:'' }}</textarea>
+                    {% if form.text.errors %}
+                    <label class="label text-error text-xs">{{ form.text.errors|join:", " }}</label>
+                    {% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Question Type -->
+                    <div class="form-control w-full">
+                        <label class="label">
+                            <span class="label-text font-bold">Question Type</span>
+                        </label>
+                        <select name="{{ form.question_type.name }}" id="id_question_type"
+                            class="select select-bordered w-full" onchange="toggleOptions()">
+                            {% for value, label in form.fields.question_type.choices %}
+                            <option value="{{ value }}" {% if form.question_type.value == value %}selected{% endif %}>{{
+                                label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Marks -->
+                    <div class="form-control w-full">
+                        <label class="label">
+                            <span class="label-text font-bold">Marks</span>
+                        </label>
+                        <input type="number" name="{{ form.marks.name }}" value="{{ form.marks.value|default:'5' }}"
+                            class="input input-bordered w-full" required />
+                    </div>
+                </div>
+
+                <!-- Options Section (MCQ Only) -->
+                <div id="options-section" class="bg-base-200 p-6 rounded-xl mb-6" style="display: none;">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-lg"><i class="bi bi-list-ul mr-2"></i>Answer Options</h3>
+                        <span class="text-xs opacity-60">Tick the checkbox for the correct answer(s)</span>
+                    </div>
+
+                    {{ formset.management_form }}
+                    <div class="space-y-3">
+                        {% for option_form in formset %}
+                        <div class="flex items-center gap-3">
+                            <div class="form-control">
+                                <label class="cursor-pointer label">
+                                    <span class="label-text mr-2 font-bold text-sm">Correct?</span>
+                                    <input type="checkbox" name="{{ option_form.prefix }}-is_correct"
+                                        class="checkbox checkbox-success checkbox-sm" {% if option_form.is_correct.value %}checked{% endif %} />
+                                </label>
+                            </div>
+                            <!-- Hidden ID for Django Formsets -->
+                            {% if option_form.id %}
+                            {{ option_form.id }}
+                            {% endif %}
+
+                            <!-- Option Text Input -->
+                            <input type="text" name="{{ option_form.prefix }}-text"
+                                value="{{ option_form.text.value|default:'' }}" class="input input-bordered w-full"
+                                placeholder="Option {{ forloop.counter }}" />
+                        </div>
+                        {% if option_form.errors %}
+                        <div class="text-error text-xs ml-24">{{ option_form.errors }}</div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <a href="{% url 'assessment_detail' assessment.pk %}" class="btn btn-ghost">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-8">Save Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleOptions() {
+        const typeSelect = document.getElementById('id_question_type');
+        const optionsSection = document.getElementById('options-section');
+
+        // Assuming 'MCQ' is the value for Multiple Choice. Adjust if your model passes ID/Int.
+        // Usually values are stored as string 'MCQ' or similar in choices.
+        if (typeSelect.value === 'MCQ') {
+            optionsSection.style.display = 'block';
+        } else {
+            optionsSection.style.display = 'none';
+        }
+    }
+
+    // Run on load to set initial state
+    document.addEventListener('DOMContentLoaded', toggleOptions);
+</script>
+{% endblock %}

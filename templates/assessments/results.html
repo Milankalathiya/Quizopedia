@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold">Assessment Results</h1>
+            <p class="opacity-70">Assessment: <span class="text-primary font-semibold">{{ assessment.title }}</span></p>
+        </div>
+        <a href="{% url 'recruiter_dashboard' %}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <h2 class="card-title text-xl mb-4">Student Attempts</h2>
+
+            {% if attempts %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Date Taken</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in attempts %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="avatar placeholder">
+                                        <div class="bg-neutral text-neutral-content rounded-full w-8">
+                                            <span class="text-xs">{{ attempt.student.username|slice:":2"|upper }}</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold">{{ attempt.student.username }}</div>
+                                        <div class="text-xs opacity-50">{{ attempt.student.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ attempt.completed_at|date:"M d, Y H:i" }}</td>
+                            <td class="font-mono font-bold">{{ attempt.score }} / {{ attempt.total_marks }}</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <progress class="progress progress-primary w-20" value="{{ attempt.percentage }}"
+                                        max="100"></progress>
+                                    <span class="text-xs font-bold">{{ attempt.percentage|floatformat:1 }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if attempt.passed %}
+                                <div class="badge badge-success badge-outline gap-1">
+                                    <i class="bi bi-check-circle-fill"></i> Passed
+                                </div>
+                                {% else %}
+                                <div class="badge badge-error badge-outline gap-1">
+                                    <i class="bi bi-x-circle-fill"></i> Failed
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'download_report' attempt.id %}" target="_blank"
+                                    class="btn btn-xs btn-ghost text-info" title="Download PDF Report">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-10 opacity-50">
+                <div class="text-4xl mb-2">📊</div>
+                <p>No students have taken this assessment yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div x-data="examTimer()">
+    <div class="fixed inset-0 z-[100] bg-base-100 flex items-center justify-center" x-show="!examStarted"
+        style="display: none;" x-effect="if(!examStarted) $el.style.display = 'flex'">
+        <div class="text-center max-w-md p-6">
+            <h1 class="text-4xl font-bold mb-4">Ready to Begin?</h1>
+            <p class="mb-6 text-lg">This exam is proctored. Clicking start will enter <strong>Full Screen Mode</strong>.
+                <br>
+                <span class="text-error font-bold">Do not exit full screen or switch tabs.</span>
+            </p>
+            <button @click="startExam()" class="btn btn-primary btn-lg w-full">Start Exam 🚀</button>
+        </div>
+    </div>
+
+    <div id="exam-container" class="flex flex-col h-full bg-base-100 fixed inset-0 z-[50]" x-show="examStarted" x-cloak
+        style="display: none;" x-effect="if(examStarted) $el.style.display = 'flex'">
+        <form method="post" id="examForm" class="flex flex-col h-full overflow-hidden w-full">
+            {% csrf_token %}
+            <input type="hidden" name="tab_switches" x-model="warnings">
+
+            <div class="navbar bg-neutral text-neutral-content shadow-lg z-20 shrink-0 px-4">
+                <div class="flex-1">
+                    <h2 class="text-lg font-bold">{{ assessment.title }}</h2>
+                </div>
+                <div class="flex-none">
+                    <div class="text-right">
+                        <div class="text-xs opacity-70">Time Remaining</div>
+                        <div class="font-mono text-xl font-bold text-error" x-text="formatTime(timeRemaining)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-1 overflow-hidden lg:flex-row flex-col gap-6 p-4">
+                <div class="flex-1 h-full overflow-y-auto pr-2 pb-20 custom-scrollbar">
+                    <div class="space-y-6">
+                        {% for question in questions %}
+                        <div class="card bg-base-100 shadow-md border border-base-200" id="q-{{ question.id }}">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="badge badge-lg badge-outline font-bold">
+                                        Q{{ forloop.counter }}
+                                    </span>
+                                    <span class="badge badge-ghost">{{ question.marks }} Marks</span>
+                                </div>
+                                <h3 class="text-lg font-medium mb-4">{{ question.text }}</h3>
+                                {% if question.question_type == 'MCQ' %}
+                                <div class="form-control space-y-2">
+                                    {% for option in question.options.all %}
+                                    <label
+                                        class="label cursor-pointer justify-start gap-4 p-3 rounded-lg border border-base-200 hover:bg-base-200 transition-colors">
+                                        <input type="radio" name="q_{{ question.id }}" value="{{ option.id }}"
+                                            class="radio radio-primary" />
+                                        <span class="label-text text-base">{{ option.text }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="form-control">
+                                    <textarea name="t_{{ question.id }}"
+                                        class="textarea textarea-bordered h-32 text-base"
+                                        placeholder="Type your answer here..."></textarea>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="lg:w-72 flex-none hidden lg:block h-full">
+                    <div class="card bg-base-100 shadow-lg border border-base-200 h-full">
+                        <div class="card-body p-4 overflow-y-auto">
+                            <h3 class="font-bold text-center mb-4">Navigator</h3>
+                            <div class="grid grid-cols-4 gap-2">
+                                {% for question in questions %}
+                                <a href="#q-{{ question.id }}" class="btn btn-sm btn-outline btn-square w-full">
+                                    {{ forloop.counter }}
+                                </a>
+                                {% endfor %}
+                            </div>
+                            <div class="divider"></div>
+                            <button type="submit" class="btn btn-success w-full text-white font-bold"
+                                onclick="return confirm('Submit?');">Submit</button>
+                            <div class="alert alert-warning text-xs mt-4" x-show="warnings > 0">
+                                <span>Warnings: <span x-text="warnings"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('examTimer', () => ({
+            timeRemaining: {{ assessment.duration_minutes }} * 60,
+        warnings: 0,
+        examStarted: false,
+        init() {
+            setInterval(() => {
+        if(this.examStarted && this.timeRemaining > 0) this.timeRemaining--;
+                    else if (this.examStarted) this.submitExam();
+                }, 1000);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && this.examStarted) this.warnings++;
+    });
+    document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && this.examStarted) this.submitExam("Exited Fullscreen");
+    });
+            },
+    startExam() {
+        this.examStarted = true;
+        const elem = document.getElementById('exam-container');
+        if (elem.requestFullscreen) elem.requestFullscreen();
+    },
+    submitExam(reason) {
+        if (reason) alert(reason);
+        document.getElementById('examForm').submit();
+    },
+    formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+        }));
+    });
+</script>
+
+<style>
+    body {
+        user-select: none;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}

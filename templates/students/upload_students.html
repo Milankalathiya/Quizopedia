@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Title Section -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-base-content">Upload Student Data</h1>
+            <p class="text-base-content/60 mt-1">Bulk create student accounts using CSV.</p>
+        </div>
+        <a href="{% url 'college_dashboard' %}" class="btn btn-ghost gap-2">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+
+            <!-- Instructions -->
+            <div class="alert alert-info shadow-sm mb-6">
+                <i class="bi bi-info-circle text-lg"></i>
+                <div class="w-full">
+                    <h3 class="font-bold">CSV Format Instructions</h3>
+                    <div class="text-xs opacity-90 mt-1 mb-2">Your CSV file must include a header row with the following
+                        columns exactly:</div>
+                    <div class="bg-base-100/50 p-2 rounded font-mono text-sm overflow-x-auto whitespace-nowrap">
+                        Username, Email, RollNo, Branch, Semester, Section
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- File Input -->
+                <div class="form-control w-full">
+                    <label class="label">
+                        <span class="label-text font-medium">Select CSV File</span>
+                        <span class="label-text-alt opacity-60">Max size: 5MB</span>
+                    </label>
+                    <input type="file" name="file" accept=".csv, .xlsx, .xls"
+                        class="file-input file-input-bordered file-input-primary w-full" required />
+                    <label class="label">
+                        <span class="label-text-alt text-error">Only CSV files are currently supported for
+                            auto-creation.</span>
+                    </label>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <button type="submit" class="btn btn-primary px-8">
+                        <i class="bi bi-cloud-upload"></i> Upload & Process
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FAQ / Help Section -->
+    <div class="collapse collapse-arrow bg-base-200 border border-base-300">
+        <input type="radio" name="my-accordion-2" />
+        <div class="collapse-title text-xl font-medium">
+            Where does this data go?
+        </div>
+        <div class="collapse-content">
+            <p>Uploaded students are automatically linked to <strong>{{ user.college.name }}</strong>. They can
+                immediately log in using the default credentials sent to their email (Simulated).</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

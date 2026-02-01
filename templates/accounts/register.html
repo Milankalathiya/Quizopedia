@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-center items-center py-10">
+    <div class="card w-full max-w-lg bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <h2 class="text-3xl font-bold text-center mb-1">Join Quizopedia</h2>
+            <p class="text-center text-base-content/60 mb-6">Create your account to get started</p>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div class="form-control w-full">
+                    <label class="label" for="{{ field.id_for_label }}">
+                        <span class="label-text font-medium">{{ field.label }}</span>
+                    </label>
+
+                    <!-- Render Field with Tailwind Classes (Manually added or relying on widget attrs) -->
+                    <!-- We adding 'file-input-bordered' class in python but ensuring spacing here -->
+                    <div class="relative">
+                        {{ field }}
+                        <!-- Note: The form widget attributes are updated in forms.py to include 'input input-bordered w-full' etc -->
+                    </div>
+
+                    {% if field.help_text %}
+                    <label class="label">
+                        <span class="label-text-alt text-base-content/50">{{ field.help_text }}</span>
+                    </label>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                    <label class="label">
+                        <span class="label-text-alt text-error font-medium">{{ error }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <div class="form-control mt-8">
+                    <button type="submit" class="btn btn-primary w-full text-lg">Create Account</button>
+                </div>
+            </form>
+
+            <div class="text-center mt-6">
+                <p class="text-sm">Already have an account? <a href="{% url 'login' %}"
+                        class="link link-primary font-bold">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

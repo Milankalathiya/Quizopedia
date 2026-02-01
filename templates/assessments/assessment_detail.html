@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>{{ assessment.title }}</h2>
+        <a href="{% url 'recruiter_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">Details</h5>
+            <p class="card-text">{{ assessment.description }}</p>
+            <p><strong>Type:</strong> {{ assessment.get_assessment_type_display }}</p>
+            <p><strong>Duration:</strong> {{ assessment.duration_minutes }} mins</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <h3>Questions</h3>
+        <a href="{% url 'add_question' assessment.pk %}" class="btn btn-success">+ Add Question</a>
+    </div>
+
+    <ul class="list-group mt-3">
+        {% for question in questions %}
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <strong>Q{{ forloop.counter }}:</strong> {{ question.text }}
+                    <br>
+                    <small class="text-muted">Type: {{ question.get_question_type_display }} | Marks: {{ question.marks
+                        }}</small>
+                </div>
+                <div>
+                    <!-- Actions like Edit/Delete could go here -->
+                </div>
+            </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item">No questions added yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

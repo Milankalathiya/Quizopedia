@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div
+        class="bg-base-100 p-8 rounded-2xl shadow-sm border border-base-200 flex flex-col md:flex-row justify-between items-center">
+        <div>
+            <h1
+                class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                Recruiter Hub
+            </h1>
+            <p class="text-base-content/60 mt-2 text-lg">
+                Manage assessments for <span class="font-bold text-primary">{{ user.company.name }}</span>
+            </p>
+        </div>
+        <div class="mt-4 md:mt-0">
+            <a href="{% url 'assessment_create' %}" class="btn btn-primary btn-lg shadow-md gap-2">
+                <i class="bi bi-plus-lg"></i> Create New Assessment
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card bg-base-100 shadow-md border border-base-200">
+            <div class="card-body flex-row items-center gap-4">
+                <div
+                    class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+                <div>
+                    <h3 class="stat-value text-primary">{{ assessments_count }}</h3>
+                    <p class="text-sm uppercase tracking-wider opacity-70">Total Assessments</p>
+                </div>
+            </div>
+        </div>
+        <!-- Placeholders for future stats -->
+        <div class="card bg-base-100 shadow-md border border-base-200">
+            <div class="card-body flex-row items-center gap-4">
+                <div
+                    class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary text-2xl">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <h3 class="stat-value text-secondary">{{ candidates_tested }}</h3>
+                    <p class="text-sm uppercase tracking-wider opacity-70">Candidates Tested</p>
+                </div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-md border border-base-200">
+            <div class="card-body flex-row items-center gap-4">
+                <div class="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center text-accent text-2xl">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <h3 class="stat-value text-accent">{{ completed_tests }}</h3>
+                    <p class="text-sm uppercase tracking-wider opacity-70">Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment List Preview -->
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="card-title text-xl font-bold">Recent Assessments</h2>
+                <a href="{% url 'assessment_list' %}"
+                    class="link link-primary no-underline hover:underline font-semibold">View All</a>
+            </div>
+
+            {% if assessments_count == 0 %}
+            <div class="text-center py-10">
+                <div class="text-6xl mb-4">📂</div>
+                <h3 class="text-lg font-bold opacity-70">No Assessments Yet</h3>
+                <p class="text-sm opacity-50 mb-4">Start by creating your first exam to screen candidates.</p>
+                <a href="{% url 'assessment_create' %}" class="btn btn-outline btn-sm">Create Now</a>
+            </div>
+            {% else %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <!-- head -->
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Created On</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in assessments %}
+                        <tr>
+                            <td class="font-bold">{{ exam.title }}</td>
+                            <td>{{ exam.created_at|date:"M d, Y" }}</td>
+                            <td><span class="badge badge-success badge-outline">Active</span></td>
+                            <td>
+                                <a href="#" class="btn btn-xs btn-ghost">Edit</a>
+                                <a href="{% url 'assessment_results' exam.pk %}"
+                                    class="btn btn-xs btn-primary">Results</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-sm opacity-50 italic">
+                                No assessments found. Create one to get started!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

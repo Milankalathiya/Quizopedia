@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero min-h-[80vh] bg-base-100">
+    <div class="hero-content flex-col lg:flex-row-reverse gap-12">
+        <div class="text-center lg:text-left max-w-2xl">
+            <h1 class="text-5xl lg:text-7xl font-bold leading-tight">
+                Unlock Talent with <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">AI
+                    Intelligence</span>
+            </h1>
+            <p class="py-6 text-xl opacity-80">
+                Quizopedia ReportHub isn't just a testing platform. It's an AI-powered behavioral analyst that reveals
+                <span class="font-bold text-primary">Creativity</span>, <span
+                    class="font-bold text-secondary">Discipline</span>, and <span
+                    class="font-bold text-accent">Confidence</span>.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <a href="{% url 'login' %}"
+                    class="btn btn-primary btn-lg rounded-full px-8 shadow-lg hover:scale-105 transition-transform">
+                    Get Started
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </a>
+                <a href="#features" class="btn btn-ghost btn-lg rounded-full">Learn More</a>
+            </div>
+        </div>
+
+        <!-- Decorative Illustration/Placeholder -->
+        <div class="relative w-full max-w-sm lg:max-w-md">
+            <div
+                class="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob">
+            </div>
+            <div
+                class="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000">
+            </div>
+            <div
+                class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000">
+            </div>
+            <div class="card bg-base-100 shadow-2xl relative border border-base-200">
+                <div class="card-body">
+                    <h3 class="font-bold text-lg">AI Analysis Result</h3>
+                    <div class="space-y-4 mt-2">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Creativity</span>
+                                <span class="font-bold">8.5/10</span>
+                            </div>
+                            <progress class="progress progress-primary w-full" value="85" max="100"></progress>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span>Confidence</span>
+                                <span class="font-bold">9.2/10</span>
+                            </div>
+                            <progress class="progress progress-secondary w-full" value="92" max="100"></progress>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div id="features" class="py-20 bg-base-200 -mx-6 px-6"> <!-- Negative margin to break container padding -->
+    <div class="text-center mb-16">
+        <h2 class="text-3xl font-bold mb-4">Why Choose Quizopedia?</h2>
+        <p class="opacity-70 max-w-2xl mx-auto">We combine traditional assessment metrics with cutting-edge AI to
+            provide a holistic view of every candidate.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <!-- Feature 1 -->
+        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-primary">
+            <div class="card-body items-center text-center">
+                <div
+                    class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary text-2xl">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <h2 class="card-title">AI Behavioral Analysis</h2>
+                <p>We analyze descriptive text to generate a 5-point personality profile, going beyond simple
+                    multiple-choice scoring.</p>
+            </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-secondary">
+            <div class="card-body items-center text-center">
+                <div
+                    class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center mb-4 text-secondary text-2xl">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h2 class="card-title">Secure Proctoring</h2>
+                <p>Advanced anti-cheating measures including tab-switch detection, fullscreen enforcement, and
+                    copy-paste disablement.</p>
+            </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-accent">
+            <div class="card-body items-center text-center">
+                <div
+                    class="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mb-4 text-accent text-2xl">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </div>
+                <h2 class="card-title">Instant PDF Reports</h2>
+                <p>Generate professional, shareable PDF report cards instantly, featuring graphical insights and
+                    detailed AI feedback.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes blob {
+        0% {
+            transform: translate(0px, 0px) scale(1);
+        }
+
+        33% {
+            transform: translate(30px, -50px) scale(1.1);
+        }
+
+        66% {
+            transform: translate(-20px, 20px) scale(0.9);
+        }
+
+        100% {
+            transform: translate(0px, 0px) scale(1);
+        }
+    }
+
+    .animate-blob {
+        animation: blob 7s infinite;
+    }
+
+    .animation-delay-2000 {
+        animation-delay: 2s;
+    }
+
+    .animation-delay-4000 {
+        animation-delay: 4s;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizopedia ReportHub</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind + DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.6.0/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                    }
+                }
+            },
+            daisyui: {
+                themes: ["light"],
+            }
+        }
+    </script>
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-base-200 min-h-screen flex flex-col">
+
+    <!-- Navbar Logic -->
+    {% if user.is_authenticated and request.path|slice:":6" != '/auth/' and request.path != '/' %}
+
+    <!-- AUTHENTICATED NAVBAR -->
+    <div class="navbar bg-base-100 shadow-sm sticky top-0 z-50">
+        <div class="flex-1">
+            <label for="my-drawer-2" class="btn btn-square btn-ghost lg:hidden drawer-button">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    class="inline-block w-5 h-5 stroke-current">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </label>
+            <a href="{% url 'dashboard_router' %}" class="btn btn-ghost text-xl font-bold text-primary">
+                <span class="text-secondary">Quiz</span>opedia
+            </a>
+        </div>
+        <div class="flex-none gap-2">
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
+                    <div class="bg-neutral text-neutral-content rounded-full w-10">
+                        <span class="text-xs">{{ user.username|slice:":2"|upper }}</span>
+                    </div>
+                </div>
+                <ul tabindex="0"
+                    class="mt-3 z-[100] p-2 shadow menu menu-sm dropdown-content bg-base-100 rounded-box w-52 border border-base-200">
+                    <li class="menu-title px-4 py-2">Hi, {{ user.username }}</li>
+                    <li><a href="{% url 'dashboard_router' %}">Dashboard</a></li>
+                    <li>
+                        <button onclick="document.getElementById('logout-form').submit();"
+                            class="text-error">Logout</button>
+                    </li>
+                    <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+                        {% csrf_token %}
+                    </form>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- PUBLIC NAVBAR (No Sidebar Trigger) -->
+    <div class="navbar bg-transparent absolute top-0 z-50 px-6 py-4">
+        <div class="flex-1">
+            <a href="/" class="text-2xl font-bold text-primary">
+                <span class="text-secondary">Quiz</span>opedia
+            </a>
+        </div>
+        <div class="flex-none gap-4">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard_router' %}" class="btn btn-primary rounded-full px-6">Go to Dashboard</a>
+            {% else %}
+            {% if not request.path == '/auth/login/' %}
+            <a href="{% url 'login' %}" class="btn btn-ghost hover:bg-base-200">Login</a>
+            {% endif %}
+            {% if not request.path == '/auth/register/' %}
+            <a href="{% url 'register' %}" class="btn btn-primary rounded-full px-6 shadow-lg">Register</a>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- Main Layout Structuring Using Split Tags to avoid Duplciate Block Error -->
+
+    {% if user.is_authenticated and request.path|slice:":6" != '/auth/' and request.path != '/' %}
+    <!-- APP LAYOUT START -->
+    <div class="drawer lg:drawer-open flex-1">
+        <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-content flex flex-col p-6 max-w-7xl mx-auto w-full">
+            {% else %}
+            <!-- PUBLIC LAYOUT START -->
+            <div class="flex-1 flex flex-col pt-20">
+                {% endif %}
+
+                <!-- SHARED CONTENT BLOCK (The Single Allowed Occurrence) -->
+                <!-- FLASH MESSAGES -->
+                {% if messages %}
+                <div class="toast toast-top toast-center z-50">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} shadow-lg" x-data="{ show: true }"
+                        x-show="show" x-init="setTimeout(() => show = false, 3000)">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+
+                {% if user.is_authenticated and request.path|slice:":6" != '/auth/' and request.path != '/' %}
+                <!-- APP LAYOUT END: Close wrapper AND render sidebar -->
+            </div> <!-- Close drawer-content -->
+            <div class="drawer-side z-40">
+                <label for="my-drawer-2" aria-label="close sidebar" class="drawer-overlay"></label>
+                <ul class="menu p-4 w-64 min-h-full bg-base-100 text-base-content border-r border-base-300">
+                    <li class="mb-4 font-bold text-gray-400 text-xs uppercase tracking-wider">Navigation</li>
+                    <li><a href="{% url 'dashboard_router' %}"
+                            class="{% if 'dashboard' in request.path %}active{% endif %}">
+                            <i class="bi bi-speedometer2"></i> Dashboard</a>
+                    </li>
+                    {% if user.role == 'RECRUITER' %}
+                    <li><a href="{% url 'assessment_create' %}"><i class="bi bi-plus-circle"></i> Create Exam</a></li>
+                    <li><a href="{% url 'assessment_list' %}"><i class="bi bi-list-check"></i> My Exams</a></li>
+                    {% endif %}
+                    {% if user.role == 'COLLEGE' %}
+                    <li><a href="{% url 'upload_students' %}"><i class="bi bi-upload"></i> Upload Data</a></li>
+                    <li><a href="{% url 'student_list' %}"><i class="bi bi-people"></i> Students</a></li>
+                    {% endif %}
+                    {% if user.role == 'STUDENT' %}
+                    <li><a href="{% url 'student_assessment_list' %}"
+                            class="{% if 'exams' in request.path %}active{% endif %}">
+                            <i class="bi bi-pencil-square"></i> My Exams</a></li>
+                    {% endif %}
+                    <div class="divider"></div>
+                    <li><a href="#" class="text-xs">Help & Support</a></li>
+                </ul>
+            </div>
+        </div> <!-- Close drawer -->
+        {% else %}
+        <!-- PUBLIC LAYOUT END -->
+    </div> <!-- Close flex-1 -->
+    {% endif %}
+
+
+    <!-- Footer -->
+    <footer class="footer items-center p-4 bg-base-300 text-base-content mt-auto z-10">
+        <aside class="items-center grid-flow-col">
+            <p>Copyright © 2026 - All right reserved by Quizopedia ReportHub</p>
+        </aside>
+    </footer>
+
+</body>
+
+</html>

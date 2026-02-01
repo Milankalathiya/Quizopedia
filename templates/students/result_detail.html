@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Header Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header {% if attempt.passed %}bg-success{% else %}bg-danger{% endif %} text-white">
+            <h2 class="mb-0">Result: {{ attempt.assessment.title }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <h3>Score</h3>
+                    <p class="display-4">{{ attempt.score }} / {{ attempt.total_marks }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h3>Percentage</h3>
+                    <p class="display-4">{{ attempt.percentage|floatformat:1 }}%</p>
+                </div>
+                <div class="col-md-4">
+                    <h3>Status</h3>
+                    <p class="display-4">{{ attempt.passed|yesno:"Qualified,Not Qualified" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Analysis & Detailed Responses -->
+    <h3 class="mb-3">Detailed Analysis</h3>
+
+    {% for response in responses %}
+    <div class="card mb-3 border-left-primary">
+        <div class="card-body">
+            <h5 class="card-title">Q{{ forloop.counter }}: {{ response.question.text }}</h5>
+
+            {% if response.question.question_type == 'MCQ' %}
+            <p><strong>Your Answer:</strong>
+                <span class="{% if response.is_correct %}text-success{% else %}text-danger{% endif %}">{{
+                    response.selected_option.text|default:"Not Attempted" }}</span>
+            </p>
+            {% if not response.is_correct %}
+            <p class="text-muted">Marks Awarded: {{ response.marks_awarded }} / {{ response.question.marks }}</p>
+            {% endif %}
+
+            {% elif response.question.question_type == 'DESCRIPTIVE' %}
+            <div class="bg-light p-3 rounded mb-2">
+                <strong>Your Response:</strong><br>
+                {{ response.text_answer }}
+            </div>
+
+            <!-- AI INSIGHTS BLOCK (USP) -->
+            {% if response.ai_analysis_data %}
+            <div class="alert alert-info border-info">
+                <h6 class="text-primary fw-bold"><i class="bi bi-cpu"></i> AI Behavioral Analysis</h6>
+                <hr>
+                <div class="row text-center">
+                    {% for trait, score in response.ai_analysis_data.traits.items %}
+                    <div class="col">
+                        <small class="text-uppercase text-muted fw-bold" style="font-size: 0.75rem;">{{ trait }}</small>
+                        <div class="progress mt-1" style="height: 8px;">
+                            <div class="progress-bar {% if score > 7 %}bg-success{% elif score > 4 %}bg-warning{% else %}bg-danger{% endif %}"
+                                role="progressbar" style="width: {{ score|floatformat:0 }}0%;"
+                                aria-valuenow="{{ score }}" aria-valuemin="0" aria-valuemax="10"></div>
+                        </div>
+                        <span class="d-block mt-1 fw-bold">{{ score }}/10</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-3 p-2 bg-white rounded border">
+                    <i class="bi bi-chat-quote-fill text-muted"></i> <strong>AI Feedback:</strong>
+                    <span class="fst-italic">{{ response.ai_analysis_data.feedback }}</span>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted">No AI analysis available for this response.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="text-center mb-5">
+        <a href="{% url 'student_dashboard' %}" class="btn btn-primary me-2">Back to Dashboard</a>
+        <a href="{% url 'download_report' attempt.id %}" class="btn btn-success"><i class="bi bi-file-earmark-pdf"></i>
+            Download PDF Report</a>
+    </div>
+</div>
+{% endblock %}

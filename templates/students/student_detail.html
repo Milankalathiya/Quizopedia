@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6" x-data="{ activeTab: 'exams' }">
+    <!-- Breadcrumb & Header -->
+    <div class="text-sm breadcrumbs">
+        <ul>
+            <li><a href="{% url 'college_dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'student_list' %}">Students</a></li>
+            <li>{{ student.user.username }}</li>
+        </ul>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Student Profile Card (Left Column) -->
+        <div class="card bg-base-100 shadow-xl border border-base-200 h-fit">
+            <div class="card-body items-center text-center">
+                <div class="avatar placeholder mb-2">
+                    <div class="bg-primary text-primary-content rounded-full w-24 text-3xl">
+                        <span>{{ student.user.username|slice:":2"|upper }}</span>
+                    </div>
+                </div>
+                <h2 class="card-title text-2xl">{{ student.user.username }}</h2>
+                <div class="badge badge-secondary badge-outline">{{ student.roll_number }}</div>
+
+                <div class="divider">Academic Info</div>
+
+                <div class="w-full text-left space-y-2">
+                    <div class="flex justify-between">
+                        <span class="opacity-70">Branch</span>
+                        <span class="font-medium">{{ student.branch }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="opacity-70">Semester</span>
+                        <span class="font-medium">{{ student.semester }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="opacity-70">Section</span>
+                        <span class="font-medium">{{ student.section|default:"-" }}</span>
+                    </div>
+                </div>
+
+                <div class="divider">Contact</div>
+                <p class="text-sm opacity-70">{{ student.user.email }}</p>
+                <p class="text-xs text-info mt-2"><i class="bi bi-key"></i> Default Password: Student@123</p>
+
+                <div class="card-actions mt-6 w-full">
+                    <button class="btn btn-outline btn-error w-full btn-sm mb-2">Reset Password</button>
+
+                    <form action="{% url 'delete_student' student.id %}" method="POST"
+                        onsubmit="return confirm('Are you sure you want to permanently delete this student?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost w-full btn-sm text-error">Remove Student</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Performance & Insights (The USP) -->
+        <div class="col-span-1 lg:col-span-2 space-y-6">
+
+            <!-- Career Readiness Score -->
+            <div class="card bg-base-100 shadow rounded-lg border border-base-200">
+                <div class="card-body">
+                    <h3 class="card-title text-primary">Career Readiness Score</h3>
+                    <p class="text-sm opacity-70">Calculated based on exam performance and behavioral analysis.</p>
+
+                    <div class="flex items-center gap-6 mt-4">
+                        <div class="radial-progress text-primary"
+                            style="--value:{{ student.career_score|default:0 }}; --size:5rem;" role="progressbar">
+                            {{ student.career_score|default:0 }}%
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-bold">Analysis Status: <span class="text-warning">Pending Data</span></h4>
+                            <p class="text-xs">Once this student attempts exams, AI will generate insights here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div role="tablist" class="tabs tabs-boxed bg-base-100 border border-base-200">
+                <a role="tab" class="tab" :class="{ 'tab-active': activeTab === 'exams' }"
+                    @click="activeTab = 'exams'">Exam History</a>
+                <a role="tab" class="tab" :class="{ 'tab-active': activeTab === 'behavior' }"
+                    @click="activeTab = 'behavior'">Behavioral Profile <span
+                        class="badge badge-xs badge-info ml-1">AI</span></a>
+                <a role="tab" class="tab" :class="{ 'tab-active': activeTab === 'placement' }"
+                    @click="activeTab = 'placement'">Placement Reports</a>
+            </div>
+
+            <!-- Exam History Content -->
+            <div x-show="activeTab === 'exams'" class="card bg-base-100 shadow border border-base-200">
+                <div class="card-body p-0">
+                    <table class="table">
+                        <thead class="bg-base-200">
+                            <tr>
+                                <th>Exam Name</th>
+                                <th>Date</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in attempts %}
+                            <tr>
+                                <td class="font-bold">{{ attempt.assessment.title }}</td>
+                                <td>{{ attempt.completed_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="font-mono">{{ attempt.score }}</span> / {{
+                                    attempt.assessment.total_marks }}
+                                </td>
+                                <td>
+                                    {% if attempt.passed %}
+                                    <span class="badge badge-success badge-sm">Passed</span>
+                                    {% else %}
+                                    <span class="badge badge-error badge-sm">Failed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'result_detail' attempt.id %}" class="btn btn-xs btn-ghost">View
+                                        Result</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-8 opacity-50">
+                                    No exams attempted yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Behavioral Profile Content -->
+            <div x-show="activeTab === 'behavior'" class="card bg-base-100 shadow border border-base-200"
+                style="display: none;">
+                <div class="card-body text-center py-10">
+                    <div class="text-6xl mb-4">🧠</div>
+                    <h3 class="text-lg font-bold">Behavioral Intelligence</h3>
+                    <p class="opacity-70 max-w-md mx-auto">
+                        This section analyzes the student's soft skills, stress management, and decision-making patterns
+                        based on AI analysis of their descriptive answers.
+                    </p>
+                    <div class="alert alert-warning shadow-sm mt-6 max-w-sm mx-auto">
+                        <span><i class="bi bi-exclamation-triangle"></i> Not enough data generated yet.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placement Reports Content -->
+            <div x-show="activeTab === 'placement'" class="card bg-base-100 shadow border border-base-200"
+                style="display: none;">
+                <div class="card-body text-center py-10">
+                    <div class="text-6xl mb-4">💼</div>
+                    <h3 class="text-lg font-bold">Placement Readiness</h3>
+                    <p class="opacity-70 max-w-md mx-auto">
+                        Generates a downloadable PDF report suitable for sharing with recruiters. Includes technical
+                        score, behavioral index, and top skill tags.
+                    </p>
+                    <button class="btn btn-disabled mt-4">Download Report (Locked)</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Alpine.js for simple interactions (loaded from CDN in base.html usually, or we add script here) -->
+<script src="//unpkg.com/alpinejs" defer></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="text-center md:text-left">
+        <h1
+            class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary inline-block">
+            My Assessments
+        </h1>
+        <p class="text-base-content/60 mt-2">Browse and start your assigned exams.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if assessments %}
+        {% for assessment in assessments %}
+        <div class="card bg-base-100 shadow-xl border border-base-200 hover:border-primary transition-all">
+            <div class="card-body">
+                <div class="badge badge-primary badge-outline mb-2">{{ assessment.company.name }}</div>
+                <h3 class="card-title text-xl">{{ assessment.title }}</h3>
+                <p class="text-sm opacity-70">{{ assessment.description|default:"No description provided." }}</p>
+
+                <div class="divider my-2"></div>
+
+                <div class="flex justify-between text-sm font-medium opacity-80 mb-4">
+                    <span><i class="bi bi-clock"></i> {{ assessment.duration_minutes }}m</span>
+                    <span><i class="bi bi-award"></i> {{ assessment.total_marks }} Pts</span>
+                </div>
+
+                <div class="card-actions">
+                    {% if assessment.id in taken_ids %}
+                    <button class="btn btn-success btn-outline w-full gap-2 cursor-default pointer-events-none">
+                        <i class="bi bi-check-circle-fill"></i> Completed
+                    </button>
+                    {% else %}
+                    <a href="{% url 'exam_window' assessment.id %}" class="btn btn-primary w-full">Start Exam</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-span-full alert alert-info py-8 flex flex-col items-center">
+            <i class="bi bi-info-circle text-4xl mb-2"></i>
+            <span class="text-lg">No active exams assigned to you at the moment.</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

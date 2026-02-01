@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold">Student Directory</h1>
+            <p class="text-base-content/60">Managing students for {{ college.name }}</p>
+        </div>
+        <div class="flex gap-2">
+            <!-- Delete Toolbar (Visible when items selected, handled by Alpine/JS effectively or simplest way via form) -->
+            <button type="submit" form="bulkDeleteForm" class="btn btn-error"
+                onclick="return confirm('Are you sure you want to delete selected students?')">
+                <i class="bi bi-trash"></i> Delete Selected
+            </button>
+            <a href="{% url 'upload_students' %}" class="btn btn-outline btn-success gap-2">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Upload More
+            </a>
+        </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body p-0">
+            <form id="bulkDeleteForm" action="{% url 'bulk_delete_students' %}" method="POST">
+                {% csrf_token %}
+                <div class="overflow-x-auto">
+                    <table class="table table-lg">
+                        <!-- head -->
+                        <thead class="bg-base-200">
+                            <tr>
+                                <th>
+                                    <label>
+                                        <input type="checkbox" class="checkbox" id="selectAll"
+                                            onclick="toggleAll(this)" />
+                                    </label>
+                                </th>
+                                <th>Name</th>
+                                <th>Roll Number</th>
+                                <th>Branch</th>
+                                <th>Semester</th>
+                                <th>Section</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr class="hover">
+                                <th>
+                                    <label>
+                                        <input type="checkbox" class="checkbox student-checkbox" name="student_ids"
+                                            value="{{ student.id }}" />
+                                    </label>
+                                </th>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="avatar placeholder">
+                                            <div
+                                                class="bg-neutral-focus text-neutral-content rounded-full w-10 bg-primary/10 text-primary">
+                                                <span class="text-xs">{{ student.user.username|slice:":2"|upper
+                                                    }}</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="font-bold">{{ student.user.username }}</div>
+                                            <div class="text-sm opacity-50">{{ student.user.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono font-bold text-sm">{{ student.roll_number }}</td>
+                                <td><span class="badge badge-ghost">{{ student.branch }}</span></td>
+                                <td>{{ student.semester }}</td>
+                                <td>{{ student.section }}</td>
+                                <td>
+                                    <a href="{% url 'student_detail' student.id %}"
+                                        class="btn btn-ghost btn-xs">Details</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-10 text-base-content/50">
+                                    No students found. Upload a CSV to get started.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleAll(source) {
+        checkboxes = document.getElementsByName('student_ids');
+        for (var i = 0, n = checkboxes.length; i < n; i++) {
+            checkboxes[i].checked = source.checked;
+        }
+    }
+</script>
+{% endblock %}

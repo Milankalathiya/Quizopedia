@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-gradient-to-br from-primary to-secondary p-8 rounded-2xl text-primary-content shadow-xl">
+        <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+            <div>
+                <div class="avatar placeholder mb-3">
+                    <div
+                        class="bg-white/20 text-white rounded-full w-16 text-2xl font-bold flex items-center justify-center">
+                        {{ profile.user.username|slice:":2"|upper }}</div>
+                </div>
+                <h1 class="text-3xl font-extrabold">{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+                <p class="opacity-80">{{ profile.roll_number }} &bull; {{ profile.branch }} &bull; Sem {{
+                    profile.semester }}</p>
+                <p class="opacity-70 text-sm mt-1">{{ profile.user.college.name|default:"College not linked" }}</p>
+            </div>
+            <div class="text-center bg-white/15 rounded-2xl p-6 min-w-32">
+                <div class="radial-progress text-white"
+                    style="--value:{{ career_score|floatformat:0 }}; --size:5rem; font-size:1rem;" role="progressbar">
+                    <span class="font-bold text-lg">{{ career_score|floatformat:1 }}%</span>
+                </div>
+                <p class="text-xs mt-2 opacity-80 font-semibold uppercase tracking-wider">Career Score</p>
+                <p class="text-xs opacity-60 mt-1">Attendance: {{ profile.attendance_percent|floatformat:0 }}%</p>
+            </div>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 space-y-6">
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body">
+                    <h2 class="card-title text-base font-bold"><i class="bi bi-stars text-primary"></i> AI Trait
+                        Analysis</h2>
+                    {% if traits_avg %}
+                    <div class="space-y-3 mt-2">
+                        {% for trait, score in traits_avg.items %}
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="font-medium">{{ trait
+                                    }}</span><span class="font-bold text-primary">{{ score }}/10</span></div>
+                            <div class="w-full bg-base-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-primary to-secondary h-2 rounded-full"
+                                    style="width:{{ score }}0%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-base-content/50 text-center py-4">No descriptive answers analyzed yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if personality %}
+            <div class="card bg-gradient-to-br from-accent/10 to-primary/10 border border-accent/20 shadow-sm">
+                <div class="card-body pb-4">
+                    <h2 class="card-title text-base font-bold"><i class="bi bi-person-badge text-accent"></i> Career
+                        Personality <span class="badge badge-accent badge-xs">AI</span></h2>
+                    <div class="flex items-center gap-3 mt-2 mb-1">
+                        <div class="text-3xl">🎯</div>
+                        <div class="flex-1">
+                            <p class="font-bold text-base leading-tight">{{ personality.primary_role }}</p>
+                            <p class="text-xs text-base-content/50">{{ personality.primary_match }}% personality match
+                            </p>
+                        </div>
+                        <div class="radial-progress text-accent"
+                            style="--value:{{ personality.primary_match|floatformat:0 }}; --size:3rem; --thickness:3px; font-size:0.65rem;">
+                            {{ personality.primary_match|floatformat:0 }}%</div>
+                    </div>
+                    {% if personality.secondary_role %}<p
+                        class="text-xs text-base-content/50 border-t border-base-200 pt-2 mt-1">Also fits: <strong>{{
+                            personality.secondary_role }}</strong> ({{ personality.secondary_match }}%)</p>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% if peer_percentiles %}
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body">
+                    <h2 class="card-title text-base font-bold"><i class="bi bi-people text-primary"></i> Peer
+                        Benchmarking</h2>
+                    <p class="text-xs text-base-content/50 mb-3">Your rank vs college batch</p>
+                    <div class="space-y-2">
+                        {% for trait, data in peer_percentiles.items %}
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="font-medium w-20 shrink-0">{{ trait }}</span>
+                            <div class="flex-1 bg-base-200 rounded-full h-1.5">
+                                <div class="bg-primary h-1.5 rounded-full" style="width:{{ data.percentile }}%"></div>
+                            </div>
+                            <span
+                                class="badge badge-xs {% if data.percentile >= 75 %}badge-success{% elif data.percentile >= 50 %}badge-warning{% else %}badge-error{% endif %} shrink-0">{{
+                                data.label }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            <div id="rec-card"
+                class="card bg-gradient-to-br from-secondary/10 to-primary/10 border border-primary/20 shadow-sm">
+                <div class="card-body">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="card-title text-base font-bold"><i class="bi bi-robot text-secondary"></i> AI Career
+                            Recommendation <span class="badge badge-secondary badge-xs">AI</span></h2>
+                        <button id="rec-refresh-btn" onclick="refreshRecommendation()" class="btn btn-ghost btn-xs"
+                            title="Refresh"><i class="bi bi-arrow-clockwise" id="rec-icon"></i></button>
+                    </div>
+                    <p id="rec-text" class="text-sm text-base-content/80 leading-relaxed italic">
+                        {% if profile.career_recommendation %}
+                        "{{ profile.career_recommendation }}"
+                        {% else %}
+                        <span class="text-base-content/40">Click refresh to generate your AI career
+                            recommendation.</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-pdf text-4xl text-error mb-2"></i>
+                    <p class="text-sm font-semibold mb-3">Download your complete career report</p>
+                    <a href="{% url 'student_pdf_report' profile.pk %}"
+                        class="btn btn-error btn-outline btn-sm gap-2"><i class="bi bi-download"></i> Download PDF
+                        Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="lg:col-span-2">
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="card-title font-bold"><i class="bi bi-clock-history text-primary"></i> Assessment
+                            History</h2>
+                        <span class="badge badge-outline">{{ attempts|length }} attempt{% if attempts|length != 1 %}s{%
+                            endif %}</span>
+                    </div>
+                    {% if attempts %}
+                    <div class="space-y-3">
+                        {% for attempt in attempts %}
+                        <div class="border border-base-200 rounded-xl p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start gap-3">
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-sm">{{ attempt.assessment.title }}</h3>
+                                    <p class="text-xs text-base-content/50 mt-0.5">{{ attempt.completed_at|date:"M d, Y"
+                                        }}</p>
+                                    <div class="flex flex-wrap gap-1 mt-2">
+                                        {% if attempt.passed %}<span
+                                            class="badge badge-success badge-sm">Passed</span>{% else %}<span
+                                            class="badge badge-error badge-sm">Failed</span>{% endif %}
+                                        <span class="badge badge-ghost badge-sm">{{ attempt.score }}/{{
+                                            attempt.total_marks }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div
+                                        class="text-2xl font-black {% if attempt.passed %}text-success{% else %}text-error{% endif %}">
+                                        {{ attempt.percentage|floatformat:1 }}%</div>
+                                    <a href="{% url 'result_detail' attempt.pk %}"
+                                        class="btn btn-ghost btn-xs mt-1 block">View Result</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12 text-base-content/40">
+                        <i class="bi bi-clipboard-check text-5xl"></i>
+                        <p class="mt-3 font-semibold">No assessments taken yet</p>
+                        <a href="{% url 'student_assessment_list' %}" class="btn btn-primary btn-sm mt-4">Browse
+                            Exams</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    async function refreshRecommendation() {
+        const btn = document.getElementById('rec-refresh-btn');
+        const icon = document.getElementById('rec-icon');
+        const text = document.getElementById('rec-text');
+        btn.disabled = true;
+        icon.className = 'bi bi-hourglass-split';
+        text.innerHTML = '<span class="italic text-base-content/40">Generating...</span>';
+        try {
+            const resp = await fetch('{% url "refresh_career_recommendation" %}', { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json' } });
+            const data = await resp.json();
+            text.innerHTML = data.recommendation ? '"' + data.recommendation + '"' : '<span class="text-error text-xs">Could not generate.</span>';
+        } catch (e) {
+            text.innerHTML = '<span class="text-error text-xs">Network error.</span>';
+        } finally {
+            btn.disabled = false;
+            icon.className = 'bi bi-arrow-clockwise';
+        }
+    }
+</script>
+{% endblock %}

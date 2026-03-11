@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Career Report - {{ student_user.username }}</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 13px;
+            color: #1a1a2e;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #7c3aed;
+            margin: 0 0 4px;
+        }
+
+        h2 {
+            font-size: 15px;
+            color: #4c1d95;
+            margin: 24px 0 8px;
+            border-bottom: 2px solid #ede9fe;
+            padding-bottom: 4px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            color: white;
+        }
+
+        .header p {
+            margin: 4px 0;
+            opacity: 0.85;
+            font-size: 12px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .meta-card {
+            background: #f5f3ff;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        .meta-card .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #7c3aed;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-card .value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th {
+            background: #7c3aed;
+            color: white;
+            padding: 8px 12px;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        td {
+            padding: 7px 12px;
+            border-bottom: 1px solid #ede9fe;
+            font-size: 12px;
+        }
+
+        tr:nth-child(even) td {
+            background: #faf5ff;
+        }
+
+        .badge-pass {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .badge-fail {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .trait-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .trait-label {
+            width: 90px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .trait-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: #ede9fe;
+            border-radius: 99px;
+        }
+
+        .trait-bar {
+            height: 8px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #7c3aed, #db2777);
+        }
+
+        .trait-score {
+            width: 35px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #7c3aed;
+            text-align: right;
+        }
+
+        .ai-box {
+            background: #fdf4ff;
+            border-left: 4px solid #db2777;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-style: italic;
+            color: #4c1d95;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 10px;
+            color: #9ca3af;
+            border-top: 1px solid #ede9fe;
+            padding-top: 12px;
+        }
+
+        .print-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #7c3aed;
+            color: white;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 9999;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .print-bar button {
+            background: white;
+            color: #7c3aed;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .print-bar a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        @media print {
+            .print-bar {
+                display: none !important;
+            }
+
+            body {
+                padding: 0;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body {% if print_mode %}style="padding-top: 56px;" {% endif %}>
+
+    {% if print_mode %}
+    <div class="print-bar">
+        <span>&#128196; Career Report &mdash; {{ student_user.get_full_name|default:student_user.username }}</span>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <a href="javascript:history.back()">&larr; Back</a>
+            <button onclick="window.print()">&#128229; Save as PDF</button>
+        </div>
+    </div>
+    <script>window.onload = function () { window.print(); }</script>
+    {% endif %}
+
+    <div class="header">
+        <h1>Career Performance Report</h1>
+        <p>{{ student_user.get_full_name|default:student_user.username }} &bull;
+            {{ student_profile.roll_number }} &bull;
+            {{ student_profile.branch }} &bull; Semester {{ student_profile.semester }}</p>
+        <p>Generated by Quizopedia ReportHub &bull; {% now "F j, Y" %}</p>
+    </div>
+
+    <div class="meta-grid">
+        <div class="meta-card">
+            <div class="label">Career Score</div>
+            <div class="value">{{ student_profile.career_score|floatformat:1 }}%</div>
+        </div>
+        <div class="meta-card">
+            <div class="label">Avg Assessment Score</div>
+            <div class="value">{{ avg_score_pct|floatformat:1 }}%</div>
+        </div>
+        <div class="meta-card">
+            <div class="label">Attendance</div>
+            <div class="value">{{ student_profile.attendance_percent|floatformat:0 }}%</div>
+        </div>
+    </div>
+
+    {% if traits_avg %}
+    <h2>AI Behavioral Trait Analysis</h2>
+    {% for trait, score in traits_avg.items %}
+    <div class="trait-row">
+        <span class="trait-label">{{ trait }}</span>
+        <div class="trait-bar-bg">
+            <div class="trait-bar" style="width: {{ score|floatformat:0 }}0%"></div>
+        </div>
+        <span class="trait-score">{{ score }}/10</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if career_recommendation %}
+    <h2>AI Career Recommendation</h2>
+    <div class="ai-box">{{ career_recommendation }}</div>
+    {% endif %}
+
+    <h2>Assessment History</h2>
+    {% if attempts %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Assessment</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ attempt.assessment.title }}</td>
+                <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
+                <td>{{ attempt.percentage|floatformat:1 }}%</td>
+                <td>
+                    {% if attempt.passed %}
+                    <span class="badge-pass">Passed</span>
+                    {% else %}
+                    <span class="badge-fail">Failed</span>
+                    {% endif %}
+                </td>
+                <td>{{ attempt.completed_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:#9ca3af; font-style:italic;">No assessments taken yet.</p>
+    {% endif %}
+
+    <div class="footer">
+        Quizopedia ReportHub &mdash; AI-Integrated Talent Discovery Platform &mdash; Confidential
+    </div>
+</body>
+
+</html>

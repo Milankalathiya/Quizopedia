@@ -27,6 +27,45 @@ class Assessment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Scheduling
+    start_time = models.DateTimeField(
+        null=True, blank=True,
+        help_text="When the exam opens (leave blank = open always)"
+    )
+    end_time = models.DateTimeField(
+        null=True, blank=True,
+        help_text="When the exam closes (leave blank = never closes)"
+    )
+    max_attempts = models.PositiveIntegerField(
+        default=1,
+        help_text="Maximum number of attempts allowed per student"
+    )
+
+    @property
+    def is_open(self):
+        """Returns True if the exam is currently within its scheduled window."""
+        from django.utils import timezone
+        now = timezone.now()
+        if not self.is_active:
+            return False
+        if self.start_time and now < self.start_time:
+            return False
+        if self.end_time and now > self.end_time:
+            return False
+        return True
+
+    @property
+    def status_display(self):
+        from django.utils import timezone
+        now = timezone.now()
+        if not self.is_active:
+            return 'Inactive'
+        if self.start_time and now < self.start_time:
+            return 'Upcoming'
+        if self.end_time and now > self.end_time:
+            return 'Closed'
+        return 'Open'
+
     def __str__(self):
         return f"{self.title} - {self.company.name}"
 
@@ -39,12 +78,17 @@ class Question(models.Model):
     text = models.TextField()
     question_type = models.CharField(max_length=50, choices=QuestionType.choices, default=QuestionType.MCQ)
     marks = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(default=0, help_text="Display order within the assessment")
     
     # AI Factors (For Descriptive questions - which trait does this question test?)
     trait_focus = models.CharField(max_length=50, blank=True, null=True, help_text="e.g., 'Creativity', 'Leadership' (for AI Analysis)")
 
+    class Meta:
+        ordering = ['order', 'id']
+
     def __str__(self):
         return f"{self.text[:50]}..."
+
 
 class Option(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='options')
@@ -82,3 +126,18 @@ class StudentResponse(models.Model):
 
     def __str__(self):
         return f"Resp: {self.question.id} by {self.student_assessment.student.username}"
+
+
+class ShortlistedCandidate(models.Model):
+    """Allows recruiters to shortlist specific student assessment attempts."""
+    recruiter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='shortlisted')
+    attempt = models.ForeignKey(StudentAssessment, on_delete=models.CASCADE, related_name='shortlists')
+    notes = models.TextField(blank=True, help_text="Recruiter notes on this candidate")
+    shortlisted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('recruiter', 'attempt')
+
+    def __str__(self):
+        return f"{self.recruiter.username} → {self.attempt.student.username}"
+

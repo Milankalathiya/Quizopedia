@@ -1,0 +1,148 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div
+        class="bg-base-100 p-6 rounded-2xl shadow-sm border border-base-200 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1
+                class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                Candidate Search
+            </h1>
+            <p class="text-base-content/60 text-sm mt-1">Find and shortlist top candidates from your assessments</p>
+        </div>
+        <a href="{% url 'shortlist_view' %}" class="btn btn-outline btn-primary gap-2">
+            <i class="bi bi-bookmark-star"></i> My Shortlist
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body py-4">
+            <form method="get" class="flex flex-wrap gap-3 items-end">
+                <div class="form-control flex-1 min-w-40">
+                    <label class="label label-text-alt mb-1">Assessment</label>
+                    <select name="assessment" class="select select-bordered select-sm">
+                        <option value="">All Assessments</option>
+                        {% for a in assessments %}
+                        {% with a_id=a.pk|stringformat:"s" %}
+                        <option value="{{ a.pk }}" {% if selected_assessment == a_id %}selected{% endif %}>
+                            {{ a.title }}
+                        </option>
+                        {% endwith %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-control w-32">
+                    <label class="label label-text-alt mb-1">Min Score %</label>
+                    <input type="number" name="min_score" class="input input-bordered input-sm" value="{{ min_score }}"
+                        min="0" max="100" placeholder="0">
+                </div>
+                <div class="form-control">
+                    <label class="label label-text-alt mb-1">Status</label>
+                    <label class="flex items-center gap-2 cursor-pointer h-8">
+                        <input type="checkbox" name="passed" value="1" class="checkbox checkbox-success checkbox-sm" {% if passed_only %}checked{% endif %}>
+                        <span class="text-sm">Passed only</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm gap-2">
+                    <i class="bi bi-search"></i> Search
+                </button>
+                <a href="{% url 'candidate_search' %}" class="btn btn-ghost btn-sm">Clear</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title font-bold">Results</h2>
+                <span class="badge badge-outline">{{ attempts|length }} candidate{{ attempts|length|pluralize }}</span>
+            </div>
+
+            {% if attempts %}
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Assessment</th>
+                            <th>Score</th>
+                            <th>AI Traits</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in attempts %}
+                        <tr>
+                            <td>
+                                <div class="font-bold text-sm">{{ attempt.student.get_full_name|default:attempt.student.username }}</div>
+                                <div class="text-xs text-base-content/50">{{ attempt.student.college.name|default:"—" }}</div>
+                            </td>
+                            <td class="text-sm">{{ attempt.assessment.title }}</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="radial-progress text-{% if attempt.passed %}success{% else %}error{% endif %} text-xs"
+                                        style="--value:{{ attempt.percentage|floatformat:0 }}; --size:2.5rem;">
+                                        {{ attempt.percentage|floatformat:0 }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% with top="" %}
+                                {% for resp in attempt.responses.all %}
+                                {% if resp.ai_analysis_data.traits %}
+                                <div class="flex gap-1 flex-wrap">
+                                    {% for trait, score in resp.ai_analysis_data.traits.items %}
+                                    <span
+                                        class="badge badge-xs {% if score >= 7 %}badge-success{% elif score >= 4 %}badge-warning{% else %}badge-error{% endif %}">
+                                        {{ trait|slice:":3" }}:{{ score }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                {% if attempt.passed %}
+                                <span class="badge badge-success badge-sm">Passed</span>
+                                {% else %}
+                                <span class="badge badge-error badge-sm">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="flex gap-2 items-center">
+                                    <a href="{% url 'result_detail' attempt.pk %}" class="btn btn-ghost btn-xs">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'shortlist_toggle' attempt.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                            class="btn btn-xs {% if attempt.pk in shortlisted_ids %}btn-warning{% else %}btn-outline btn-warning{% endif %}"
+                                            title="{% if attempt.pk in shortlisted_ids %}Remove from shortlist{% else %}Shortlist{% endif %}">
+                                            <i
+                                                class="bi bi-bookmark{% if attempt.pk in shortlisted_ids %}-fill{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-16 text-base-content/40">
+                <i class="bi bi-people text-5xl"></i>
+                <p class="mt-3 font-semibold">No candidates found</p>
+                <p class="text-sm">Try adjusting your filters, or wait for students to complete assessments.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

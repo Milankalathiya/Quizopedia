@@ -132,12 +132,21 @@ LOGOUT_REDIRECT_URL = 'landing' # Name of the URL pattern to redirect to after l
 LOGIN_URL = '/auth/login/' # Explicit path to custom login view
 
 # Email Settings
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-# For Production, use:
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = os.getenv('EMAIL_HOST')
-# EMAIL_PORT = os.getenv('EMAIL_PORT', 587)
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
-# EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+# Dev: prints to console. Prod: set EMAIL_* in .env for real sending.
+if os.getenv('EMAIL_HOST_USER'):  # Real SMTP when configured
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'noreply@quizopedia.local'
 
+# Password Reset token validity (1 hour)
+PASSWORD_RESET_TIMEOUT = 3600
+
+# AI Settings
+COHERE_API_KEY = os.getenv('COHERE_API_KEY', '')  # Set in .env for production

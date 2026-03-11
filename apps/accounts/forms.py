@@ -15,11 +15,10 @@ class UserRegistrationForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ('username', 'email', 'role', 'phone_number')
+        fields = ('username', 'email', 'role')
         widgets = {
             'username': forms.TextInput(attrs={'class': 'input input-bordered w-full', 'placeholder': 'Choose a username'}),
             'email': forms.EmailInput(attrs={'class': 'input input-bordered w-full', 'placeholder': 'Enter your email'}),
-            'phone_number': forms.TextInput(attrs={'class': 'input input-bordered w-full', 'placeholder': 'Phone Number'}),
         }
 
     def save(self, commit=True):

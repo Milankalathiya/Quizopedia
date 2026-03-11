@@ -1,2 +1,139 @@
-<h1>Product Admin Dashboard</h1>
-<p>Welcome, Superuser!</p>
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-gradient-to-br from-neutral to-neutral-focus p-8 rounded-2xl text-neutral-content shadow-xl">
+        <h1 class="text-4xl font-extrabold">Admin Dashboard</h1>
+        <p class="opacity-70 mt-1">Platform-wide control center for Quizopedia ReportHub</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-mortarboard text-3xl text-primary"></i>
+                <div class="text-3xl font-extrabold text-primary mt-1">{{ total_students }}</div>
+                <div class="text-xs uppercase opacity-60">Students</div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-briefcase text-3xl text-secondary"></i>
+                <div class="text-3xl font-extrabold text-secondary mt-1">{{ total_recruiters }}</div>
+                <div class="text-xs uppercase opacity-60">Recruiters</div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-building text-3xl text-accent"></i>
+                <div class="text-3xl font-extrabold text-accent mt-1">{{ total_colleges }}</div>
+                <div class="text-xs uppercase opacity-60">Colleges</div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-journal-check text-3xl text-info"></i>
+                <div class="text-3xl font-extrabold text-info mt-1">{{ total_assessments }}</div>
+                <div class="text-xs uppercase opacity-60">Assessments</div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-pencil-square text-3xl text-warning"></i>
+                <div class="text-3xl font-extrabold text-warning mt-1">{{ total_attempts }}</div>
+                <div class="text-xs uppercase opacity-60">Attempts</div>
+            </div>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md transition-shadow">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-check-circle text-3xl text-success"></i>
+                <div class="text-3xl font-extrabold text-success mt-1">{{ pass_rate }}%</div>
+                <div class="text-xs uppercase opacity-60">Pass Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Attempts -->
+        <div class="card bg-base-100 shadow-sm border border-base-200">
+            <div class="card-body">
+                <h2 class="card-title font-bold text-base">
+                    <i class="bi bi-activity text-primary"></i> Recent Activity
+                </h2>
+                {% if recent_attempts %}
+                <div class="overflow-x-auto">
+                    <table class="table table-xs">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Assessment</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in recent_attempts %}
+                            <tr>
+                                <td class="font-medium">{{ attempt.student.username }}</td>
+                                <td class="text-xs">{{ attempt.assessment.title|truncatechars:25 }}</td>
+                                <td>
+                                    <span
+                                        class="badge badge-sm {% if attempt.passed %}badge-success{% else %}badge-error{% endif %}">
+                                        {{ attempt.percentage|floatformat:1 }}%
+                                    </span>
+                                </td>
+                                <td class="text-xs opacity-60">{{ attempt.completed_at|date:"M d" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-sm text-center text-base-content/50 py-8">No assessment attempts yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="card bg-base-100 shadow-sm border border-base-200">
+            <div class="card-body">
+                <h2 class="card-title font-bold text-base">
+                    <i class="bi bi-person-plus text-secondary"></i> Recent Registrations
+                </h2>
+                <div class="space-y-2">
+                    {% for user in recent_users %}
+                    <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-50">
+                        <div class="avatar placeholder">
+                            <div
+                                class="bg-primary/10 text-primary rounded-full w-8 text-xs font-bold flex items-center justify-center">
+                                {{ user.username|slice:":2"|upper }}
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium">{{ user.username }}</p>
+                            <p class="text-xs text-base-content/50">{{ user.email }}</p>
+                        </div>
+                        <span class="badge badge-sm badge-outline">{{ user.role }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-center text-base-content/50 py-8">No users yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body">
+            <h2 class="card-title font-bold text-base"><i class="bi bi-lightning text-warning"></i> Quick Actions</h2>
+            <div class="flex flex-wrap gap-3">
+                <a href="/admin/" class="btn btn-outline btn-sm gap-2">
+                    <i class="bi bi-gear"></i> Django Admin Panel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

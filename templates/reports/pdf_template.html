@@ -138,10 +138,61 @@
             border-top: 1px solid #eee;
             padding-top: 10px;
         }
+
+        .print-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #2c3e50;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 9999;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .print-bar button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 7px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .print-bar a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media print {
+            .print-bar {
+                display: none !important;
+            }
+
+            body {
+                padding-top: 0 !important;
+            }
+        }
     </style>
 </head>
 
-<body>
+<body {% if print_mode %}style="padding-top:50px;" {% endif %}>
+    {% if print_mode %}
+    <div class="print-bar">
+        <span>&#128196; Assessment Report &mdash; {{ attempt.assessment.title }} &mdash; {{ attempt.student.get_full_name|default:attempt.student.username }}</span>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <a href="{% url 'result_detail' attempt.pk %}">&larr; Back</a>
+            <button onclick="window.print()">&#128229; Save as PDF</button>
+        </div>
+    </div>
+    <script>window.onload = function () { window.print(); }</script>
+    {% endif %}
     <div class="header">
         <h1>Quizopedia ReportHub</h1>
         <p>Official Assessment Report</p>
@@ -183,8 +234,7 @@
                 </td>
                 <td style="width: 33%">
                     <div class="score-box">
-                        <div class="score-val {% if attempt.passed %}text-green{% else %}text-red{% endif %}">{{
-                            attempt.passed|yesno:"Qualified,Not Qualified" }}</div>
+                        <div class="score-val {% if attempt.passed %}text-green{% else %}text-red{% endif %}">{{ attempt.passed|yesno:"Qualified,Not Qualified" }}</div>
                         <div>Result Status</div>
                     </div>
                 </td>

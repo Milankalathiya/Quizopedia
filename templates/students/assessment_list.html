@@ -13,26 +13,72 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% if assessments %}
         {% for assessment in assessments %}
-        <div class="card bg-base-100 shadow-xl border border-base-200 hover:border-primary transition-all">
+        <div class="card bg-base-100 shadow-xl border border-base-200 hover:border-primary transition-all group">
             <div class="card-body">
-                <div class="badge badge-primary badge-outline mb-2">{{ assessment.company.name }}</div>
-                <h3 class="card-title text-xl">{{ assessment.title }}</h3>
-                <p class="text-sm opacity-70">{{ assessment.description|default:"No description provided." }}</p>
+                <div class="flex items-start justify-between mb-1">
+                    <div class="badge badge-primary badge-outline text-xs">{{ assessment.company.name }}</div>
+                    {% with status=assessment.status_display %}
+                    {% if status == 'Open' %}
+                    <div class="badge badge-success gap-1 text-xs"><span
+                            class="inline-block w-1.5 h-1.5 bg-success rounded-full animate-ping"></span>Open</div>
+                    {% elif status == 'Upcoming' %}
+                    <div class="badge badge-warning gap-1 text-xs">⏰ Upcoming</div>
+                    {% elif status == 'Closed' %}
+                    <div class="badge badge-error badge-outline text-xs">🔒 Closed</div>
+                    {% else %}
+                    <div class="badge badge-ghost text-xs">Inactive</div>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+
+                <h3 class="card-title text-lg leading-tight">{{ assessment.title }}</h3>
+                <p class="text-sm opacity-70 line-clamp-2">{{ assessment.description|default:"No description provided."
+                    }}</p>
 
                 <div class="divider my-2"></div>
 
-                <div class="flex justify-between text-sm font-medium opacity-80 mb-4">
-                    <span><i class="bi bi-clock"></i> {{ assessment.duration_minutes }}m</span>
-                    <span><i class="bi bi-award"></i> {{ assessment.total_marks }} Pts</span>
+                <div class="grid grid-cols-3 gap-2 text-xs text-center mb-2">
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-primary">{{ assessment.duration_minutes }}m</div>
+                        <div class="opacity-60">Duration</div>
+                    </div>
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-secondary">{{ assessment.total_marks }}</div>
+                        <div class="opacity-60">Marks</div>
+                    </div>
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-accent">{{ assessment.max_attempts }}</div>
+                        <div class="opacity-60">Attempt{{ assessment.max_attempts|pluralize }}</div>
+                    </div>
                 </div>
+
+                {% if assessment.start_time or assessment.end_time %}
+                <div class="text-xs text-base-content/50 mb-2 space-y-0.5">
+                    {% if assessment.start_time %}<p>📅 Opens: {{ assessment.start_time|date:"M d, Y H:i" }}</p>{% endif %}
+                    {% if assessment.end_time %}<p>⏰ Closes: {{ assessment.end_time|date:"M d, Y H:i" }}</p>{% endif %}
+                </div>
+                {% endif %}
 
                 <div class="card-actions">
                     {% if assessment.id in taken_ids %}
                     <button class="btn btn-success btn-outline w-full gap-2 cursor-default pointer-events-none">
                         <i class="bi bi-check-circle-fill"></i> Completed
                     </button>
+                    {% elif assessment.status_display == 'Upcoming' %}
+                    <button class="btn btn-warning btn-outline w-full gap-2 cursor-default pointer-events-none">
+                        <i class="bi bi-clock"></i> Not Open Yet
+                    </button>
+                    {% elif assessment.status_display == 'Closed' %}
+                    <button class="btn btn-error btn-outline w-full gap-2 cursor-default pointer-events-none">
+                        <i class="bi bi-lock-fill"></i> Exam Closed
+                    </button>
+                    {% elif not assessment.is_open %}
+                    <button class="btn btn-ghost w-full gap-2 cursor-default pointer-events-none">Unavailable</button>
                     {% else %}
-                    <a href="{% url 'exam_window' assessment.id %}" class="btn btn-primary w-full">Start Exam</a>
+                    <a href="{% url 'exam_window' assessment.id %}"
+                        class="btn btn-primary w-full gap-2 group-hover:btn-secondary transition-colors">
+                        <i class="bi bi-play-circle-fill"></i> Start Exam
+                    </a>
                     {% endif %}
                 </div>
             </div>

@@ -1,151 +1,642 @@
-{% extends 'base.html' %}
-{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
 
-{% block content %}
-<!-- Hero Section -->
-<div class="hero min-h-[80vh] bg-base-100">
-    <div class="hero-content flex-col lg:flex-row-reverse gap-12">
-        <div class="text-center lg:text-left max-w-2xl">
-            <h1 class="text-5xl lg:text-7xl font-bold leading-tight">
-                Unlock Talent with <span
-                    class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">AI
-                    Intelligence</span>
-            </h1>
-            <p class="py-6 text-xl opacity-80">
-                Quizopedia ReportHub isn't just a testing platform. It's an AI-powered behavioral analyst that reveals
-                <span class="font-bold text-primary">Creativity</span>, <span
-                    class="font-bold text-secondary">Discipline</span>, and <span
-                    class="font-bold text-accent">Confidence</span>.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizopedia ReportHub — AI-Integrated Talent Discovery</title>
+    <meta name="description"
+        content="AI-powered behavioral assessment platform bridging colleges and employers. Discover talent through smart assessments, NLP analysis, and holistic career scoring.">
+
+    <!-- DaisyUI + Tailwind CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.6.0/dist/full.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Animated mesh gradient background */
+        .hero-bg {
+            background: radial-gradient(ellipse at 20% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(219, 39, 119, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+                #0f0f1a;
+        }
+
+        /* Floating blobs */
+        @keyframes blob {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -40px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+        }
+
+        .blob {
+            animation: blob 8s infinite ease-in-out;
+        }
+
+        .blob-delay-2 {
+            animation-delay: 2s;
+        }
+
+        .blob-delay-4 {
+            animation-delay: 4s;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card glow on hover */
+        .feature-card:hover {
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.2);
+            transform: translateY(-4px);
+        }
+
+        /* Pulse badge */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        .pulse-dot::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        /* Typewriter cursor */
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+        }
+
+        /* Stat counter animation */
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-animate {
+            animation: countUp 0.6s ease forwards;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Nav underline animation */
+        .nav-link::after {
+            content: '';
+            display: block;
+            height: 2px;
+            background: linear-gradient(90deg, #a78bfa, #ec4899);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+            border-radius: 2px;
+        }
+
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+    </style>
+</head>
+
+<body class="hero-bg min-h-screen text-white overflow-x-hidden" data-theme="dark">
+
+    <!-- ═══════════════════════════════════════════
+         NAVBAR
+    ════════════════════════════════════════════ -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2 group">
+                <div
+                    class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center text-white font-black text-sm">
+                    Q</div>
+                <span class="font-bold text-lg">Quizopedia <span class="text-violet-400">ReportHub</span></span>
+            </a>
+
+            <!-- Nav Links -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features"
+                    class="nav-link text-white/70 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="#panels"
+                    class="nav-link text-white/70 hover:text-white text-sm font-medium transition-colors">Panels</a>
+                <a href="#stats"
+                    class="nav-link text-white/70 hover:text-white text-sm font-medium transition-colors">Impact</a>
+            </div>
+
+            <!-- Auth Buttons -->
+            <div class="flex items-center gap-3">
                 <a href="{% url 'login' %}"
-                    class="btn btn-primary btn-lg rounded-full px-8 shadow-lg hover:scale-105 transition-transform">
-                    Get Started
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
+                    class="text-sm font-medium text-white/70 hover:text-white transition-colors px-3 py-2">
+                    Sign In
                 </a>
-                <a href="#features" class="btn btn-ghost btn-lg rounded-full">Learn More</a>
+                <a href="{% url 'login' %}"
+                    class="btn btn-sm bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white hover:opacity-90 rounded-lg px-5">
+                    Get Started →
+                </a>
             </div>
         </div>
+    </nav>
 
-        <!-- Decorative Illustration/Placeholder -->
-        <div class="relative w-full max-w-sm lg:max-w-md">
-            <div
-                class="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob">
+    <!-- ═══════════════════════════════════════════
+         HERO
+    ════════════════════════════════════════════ -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+        <!-- Blobs -->
+        <div class="blob absolute top-20 left-10 w-80 h-80 bg-violet-600 rounded-full filter blur-3xl opacity-10"></div>
+        <div
+            class="blob blob-delay-2 absolute bottom-20 right-10 w-96 h-96 bg-pink-600 rounded-full filter blur-3xl opacity-10">
+        </div>
+        <div
+            class="blob blob-delay-4 absolute top-1/2 left-1/2 w-64 h-64 bg-cyan-500 rounded-full filter blur-3xl opacity-5 -translate-x-1/2 -translate-y-1/2">
+        </div>
+
+        <!-- Grid pattern overlay -->
+        <div class="absolute inset-0"
+            style="background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 40px 40px;">
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center py-20">
+            <!-- Left: Hero Text -->
+            <div>
+                <!-- Live badge -->
+                <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-xs font-medium">
+                    <span class="relative flex h-2 w-2">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    AI Engine Active — Cohere + Custom ML
+                </div>
+
+                <h1 class="text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.05] mb-6">
+                    Discover Talent<br>
+                    <span class="gradient-text">Beyond the Score</span>
+                </h1>
+
+                <p class="text-lg text-white/60 mb-8 leading-relaxed max-w-xl">
+                    Quizopedia ReportHub bridges colleges and employers with AI-powered behavioral assessments.
+                    We reveal <span class="text-violet-400 font-semibold">Creativity</span>,
+                    <span class="text-pink-400 font-semibold">Discipline</span>, and
+                    <span class="text-cyan-400 font-semibold">Confidence</span> — not just marks.
+                </p>
+
+                <div class="flex flex-wrap gap-4 mb-10">
+                    <a href="{% url 'login' %}"
+                        class="btn bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white hover:opacity-90 btn-lg rounded-xl px-8 shadow-lg shadow-violet-900/40 gap-2">
+                        <i class="bi bi-rocket-takeoff"></i>
+                        Start Testing
+                    </a>
+                    <a href="#features"
+                        class="btn btn-outline btn-lg rounded-xl px-8 border-white/20 text-white hover:bg-white/5">
+                        <i class="bi bi-play-circle"></i>
+                        See Features
+                    </a>
+                </div>
+
+                <!-- Quick stats -->
+                <div class="flex flex-wrap gap-6">
+                    <div>
+                        <div class="text-2xl font-black gradient-text">4 Panels</div>
+                        <div class="text-xs text-white/50">Admin · College · Recruiter · Student</div>
+                    </div>
+                    <div class="w-px bg-white/10"></div>
+                    <div>
+                        <div class="text-2xl font-black gradient-text">5 Traits</div>
+                        <div class="text-xs text-white/50">AI Behavioral Scoring</div>
+                    </div>
+                    <div class="w-px bg-white/10"></div>
+                    <div>
+                        <div class="text-2xl font-black gradient-text">PDF</div>
+                        <div class="text-xs text-white/50">Instant Career Reports</div>
+                    </div>
+                </div>
             </div>
-            <div
-                class="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000">
-            </div>
-            <div
-                class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000">
-            </div>
-            <div class="card bg-base-100 shadow-2xl relative border border-base-200">
-                <div class="card-body">
-                    <h3 class="font-bold text-lg">AI Analysis Result</h3>
-                    <div class="space-y-4 mt-2">
+
+            <!-- Right: Dashboard Preview Card -->
+            <div class="relative">
+                <!-- Glow -->
+                <div class="absolute inset-0 bg-gradient-to-br from-violet-600/20 to-pink-600/20 rounded-3xl blur-2xl">
+                </div>
+
+                <div class="relative glass rounded-3xl p-6 space-y-4">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <p class="text-xs text-white/50 uppercase tracking-wider">AI Analysis Result</p>
+                            <h3 class="font-bold text-lg">Milan Kalathiya</h3>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-black gradient-text">88%</div>
+                            <div class="text-xs text-white/50">Career Score</div>
+                        </div>
+                    </div>
+
+                    <!-- Trait bars -->
+                    <div class="space-y-3">
+                        {% for trait, value, color in trait_demo %}{% endfor %}
                         <div>
                             <div class="flex justify-between text-xs mb-1">
-                                <span>Creativity</span>
-                                <span class="font-bold">8.5/10</span>
+                                <span class="text-white/70">Creativity</span>
+                                <span class="font-bold text-violet-400">9.0/10</span>
                             </div>
-                            <progress class="progress progress-primary w-full" value="85" max="100"></progress>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-violet-500 to-violet-300 rounded-full"
+                                    style="width:90%;animation: slideIn 1.5s ease forwards;"></div>
+                            </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-xs mb-1">
-                                <span>Confidence</span>
-                                <span class="font-bold">9.2/10</span>
+                                <span class="text-white/70">Discipline</span>
+                                <span class="font-bold text-pink-400">9.5/10</span>
                             </div>
-                            <progress class="progress progress-secondary w-full" value="92" max="100"></progress>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-pink-500 to-pink-300 rounded-full"
+                                    style="width:95%"></div>
+                            </div>
                         </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-white/70">Teamwork</span>
+                                <span class="font-bold text-cyan-400">8.5/10</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 rounded-full"
+                                    style="width:85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-white/70">Confidence</span>
+                                <span class="font-bold text-amber-400">8.0/10</span>
+                            </div>
+                            <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full"
+                                    style="width:80%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Rec snippet -->
+                    <div class="glass rounded-xl p-3 mt-2">
+                        <p class="text-xs text-white/40 mb-1 uppercase tracking-wider">AI Career Recommendation</p>
+                        <p class="text-xs text-white/70 leading-relaxed">"Strong candidate for software engineering
+                            roles. Exceptional discipline and creativity scores indicate high potential for leadership
+                            positions..."</p>
+                    </div>
+
+                    <!-- Badge row -->
+                    <div class="flex gap-2 flex-wrap mt-3">
+                        <span class="badge badge-sm bg-violet-500/20 text-violet-300 border-violet-500/30">✓
+                            Shortlisted</span>
+                        <span class="badge badge-sm bg-green-500/20 text-green-300 border-green-500/30">✓ Aptitude
+                            100%</span>
+                        <span class="badge badge-sm bg-pink-500/20 text-pink-300 border-pink-500/30">✓ PDF Ready</span>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Features Section -->
-<div id="features" class="py-20 bg-base-200 -mx-6 px-6"> <!-- Negative margin to break container padding -->
-    <div class="text-center mb-16">
-        <h2 class="text-3xl font-bold mb-4">Why Choose Quizopedia?</h2>
-        <p class="opacity-70 max-w-2xl mx-auto">We combine traditional assessment metrics with cutting-edge AI to
-            provide a holistic view of every candidate.</p>
-    </div>
+        <!-- Scroll indicator -->
+        <div
+            class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/30 text-xs animate-bounce">
+            <span>Scroll to explore</span>
+            <i class="bi bi-chevron-down"></i>
+        </div>
+    </section>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-        <!-- Feature 1 -->
-        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-primary">
-            <div class="card-body items-center text-center">
+    <!-- ═══════════════════════════════════════════
+         FEATURES
+    ════════════════════════════════════════════ -->
+    <section id="features" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <div
+                class="inline-block glass rounded-full px-4 py-1.5 text-xs text-violet-400 font-medium mb-4 uppercase tracking-wider">
+                Why Quizopedia</div>
+            <h2 class="text-4xl font-black mb-4">Everything you need to <span class="gradient-text">hire smarter</span>
+            </h2>
+            <p class="text-white/50 max-w-2xl mx-auto">Traditional platforms give you scores. We give you behavioral
+                forecasts, career narratives, and holistic insights.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Feature 1 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
                 <div
-                    class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 text-primary text-2xl">
+                    class="w-12 h-12 rounded-xl bg-violet-500/15 flex items-center justify-center text-violet-400 text-2xl mb-4">
                     <i class="bi bi-cpu"></i>
                 </div>
-                <h2 class="card-title">AI Behavioral Analysis</h2>
-                <p>We analyze descriptive text to generate a 5-point personality profile, going beyond simple
-                    multiple-choice scoring.</p>
-            </div>
-        </div>
-
-        <!-- Feature 2 -->
-        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-secondary">
-            <div class="card-body items-center text-center">
-                <div
-                    class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center mb-4 text-secondary text-2xl">
-                    <i class="bi bi-shield-lock"></i>
+                <h3 class="font-bold text-lg mb-2">AI Behavioral Analysis</h3>
+                <p class="text-white/50 text-sm leading-relaxed">5-point personality profiling (Creativity, Discipline,
+                    Teamwork, Confidence, Calmness) powered by Cohere NLP + custom ML — going beyond MCQ scores.</p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-violet-500/20 text-violet-300 border-0">Cohere API</span>
+                    <span class="badge badge-xs bg-violet-500/20 text-violet-300 border-0">Custom ML</span>
+                    <span class="badge badge-xs bg-violet-500/20 text-violet-300 border-0">TextBlob</span>
                 </div>
-                <h2 class="card-title">Secure Proctoring</h2>
-                <p>Advanced anti-cheating measures including tab-switch detection, fullscreen enforcement, and
-                    copy-paste disablement.</p>
             </div>
-        </div>
 
-        <!-- Feature 3 -->
-        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all border-t-4 border-accent">
-            <div class="card-body items-center text-center">
+            <!-- Feature 2 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
                 <div
-                    class="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mb-4 text-accent text-2xl">
+                    class="w-12 h-12 rounded-xl bg-pink-500/15 flex items-center justify-center text-pink-400 text-2xl mb-4">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">4-Panel RBAC System</h3>
+                <p class="text-white/50 text-sm leading-relaxed">Role-based access for Admin, College Authority,
+                    Recruiter, and Student. Each panel shows exactly what's relevant — no clutter, no overlap.</p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-pink-500/20 text-pink-300 border-0">Admin</span>
+                    <span class="badge badge-xs bg-pink-500/20 text-pink-300 border-0">College</span>
+                    <span class="badge badge-xs bg-pink-500/20 text-pink-300 border-0">Recruiter</span>
+                    <span class="badge badge-xs bg-pink-500/20 text-pink-300 border-0">Student</span>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
+                <div
+                    class="w-12 h-12 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-400 text-2xl mb-4">
                     <i class="bi bi-file-earmark-pdf"></i>
                 </div>
-                <h2 class="card-title">Instant PDF Reports</h2>
-                <p>Generate professional, shareable PDF report cards instantly, featuring graphical insights and
-                    detailed AI feedback.</p>
+                <h3 class="font-bold text-lg mb-2">Holistic PDF Reports</h3>
+                <p class="text-white/50 text-sm leading-relaxed">Instant career PDF reports with trait bars, assessment
+                    history, attendance data, and AI career narrative. Shareable and professional.</p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-cyan-500/20 text-cyan-300 border-0">WeasyPrint</span>
+                    <span class="badge badge-xs bg-cyan-500/20 text-cyan-300 border-0">Per-student</span>
+                    <span class="badge badge-xs bg-cyan-500/20 text-cyan-300 border-0">Per-exam</span>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
+                <div
+                    class="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 text-2xl mb-4">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Recruiter Candidate Search</h3>
+                <p class="text-white/50 text-sm leading-relaxed">Filter candidates by assessment, minimum score, and
+                    pass/fail status. Shortlist top performers with one click and track in a dedicated shortlist view.
+                </p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-amber-500/20 text-amber-300 border-0">Smart Filters</span>
+                    <span class="badge badge-xs bg-amber-500/20 text-amber-300 border-0">Shortlisting</span>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
+                <div
+                    class="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center text-green-400 text-2xl mb-4">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">College Batch Management</h3>
+                <p class="text-white/50 text-sm leading-relaxed">Upload student batches via CSV with auto-credential
+                    generation and email dispatch. Tracks attendance, grades, and qualitative reviews per student.</p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-green-500/20 text-green-300 border-0">CSV Upload</span>
+                    <span class="badge badge-xs bg-green-500/20 text-green-300 border-0">Auto Email</span>
+                    <span class="badge badge-xs bg-green-500/20 text-green-300 border-0">Top Performers</span>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="feature-card glass rounded-2xl p-6 transition-all duration-300 cursor-default">
+                <div
+                    class="w-12 h-12 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400 text-2xl mb-4">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Career Score & Forecasting</h3>
+                <p class="text-white/50 text-sm leading-relaxed">Each student gets a dynamic career score combining
+                    assessment percentages and AI trait averages. Cohere generates personalized career recommendation
+                    narratives.</p>
+                <div class="mt-4 flex gap-2 flex-wrap">
+                    <span class="badge badge-xs bg-rose-500/20 text-rose-300 border-0">Dynamic Score</span>
+                    <span class="badge badge-xs bg-rose-500/20 text-rose-300 border-0">AI Narrative</span>
+                </div>
             </div>
         </div>
-    </div>
-</div>
+    </section>
 
-<style>
-    @keyframes blob {
-        0% {
-            transform: translate(0px, 0px) scale(1);
-        }
+    <!-- ═══════════════════════════════════════════
+         PANELS SECTION
+    ════════════════════════════════════════════ -->
+    <section id="panels" class="py-24 relative">
+        <!-- Subtle background -->
+        <div class="absolute inset-0"
+            style="background: radial-gradient(ellipse at center, rgba(124,58,237,0.05) 0%, transparent 70%);"></div>
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <div class="text-center mb-16">
+                <div
+                    class="inline-block glass rounded-full px-4 py-1.5 text-xs text-pink-400 font-medium mb-4 uppercase tracking-wider">
+                    4 Distinct Panels</div>
+                <h2 class="text-4xl font-black mb-4">One platform, <span class="gradient-text">every stakeholder</span>
+                </h2>
+            </div>
 
-        33% {
-            transform: translate(30px, -50px) scale(1.1);
-        }
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Student -->
+                <div
+                    class="glass rounded-2xl p-6 border border-violet-500/20 hover:border-violet-500/40 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-violet-400">
+                            <i class="bi bi-person-circle"></i></div>
+                        <div>
+                            <h3 class="font-bold">Student Panel</h3>
+                            <p class="text-xs text-white/40">For candidates like Milan</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-white/60">
+                        <li class="flex gap-2"><i class="bi bi-check2 text-violet-400"></i>Take timed MCQ + descriptive
+                            assessments</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-violet-400"></i>View career score and AI
+                            trait profile</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-violet-400"></i>Get personalized career
+                            recommendations</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-violet-400"></i>Download holistic career PDF
+                            report</li>
+                    </ul>
+                </div>
 
-        66% {
-            transform: translate(-20px, 20px) scale(0.9);
-        }
+                <!-- College -->
+                <div class="glass rounded-2xl p-6 border border-pink-500/20 hover:border-pink-500/40 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center text-pink-400">
+                            <i class="bi bi-building"></i></div>
+                        <div>
+                            <h3 class="font-bold">College Panel</h3>
+                            <p class="text-xs text-white/40">For Placement Officers</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-white/60">
+                        <li class="flex gap-2"><i class="bi bi-check2 text-pink-400"></i>Upload student batches via CSV
+                        </li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-pink-400"></i>Auto-generate credentials +
+                            email students</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-pink-400"></i>View top performers leaderboard
+                        </li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-pink-400"></i>Add attendance & qualitative
+                            review notes</li>
+                    </ul>
+                </div>
 
-        100% {
-            transform: translate(0px, 0px) scale(1);
-        }
-    }
+                <!-- Recruiter -->
+                <div class="glass rounded-2xl p-6 border border-cyan-500/20 hover:border-cyan-500/40 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+                            <i class="bi bi-briefcase"></i></div>
+                        <div>
+                            <h3 class="font-bold">Recruiter Panel</h3>
+                            <p class="text-xs text-white/40">For HR like Anita from TechCorp</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-white/60">
+                        <li class="flex gap-2"><i class="bi bi-check2 text-cyan-400"></i>Search candidates with smart
+                            filters</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-cyan-400"></i>View AI behavioral trait scores
+                            per candidate</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-cyan-400"></i>One-click shortlisting with
+                            notes</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-cyan-400"></i>Create company assessments</li>
+                    </ul>
+                </div>
 
-    .animate-blob {
-        animation: blob 7s infinite;
-    }
+                <!-- Admin -->
+                <div class="glass rounded-2xl p-6 border border-amber-500/20 hover:border-amber-500/40 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                            <i class="bi bi-shield-check"></i></div>
+                        <div>
+                            <h3 class="font-bold">Admin Panel</h3>
+                            <p class="text-xs text-white/40">Full platform oversight</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-white/60">
+                        <li class="flex gap-2"><i class="bi bi-check2 text-amber-400"></i>Platform-wide stats and
+                            analytics</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-amber-400"></i>Monitor user registrations and
+                            activity</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-amber-400"></i>View recent assessment
+                            attempts</li>
+                        <li class="flex gap-2"><i class="bi bi-check2 text-amber-400"></i>Django admin for data
+                            management</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    .animation-delay-2000 {
-        animation-delay: 2s;
-    }
+    <!-- ═══════════════════════════════════════════
+         CTA
+    ════════════════════════════════════════════ -->
+    <section class="py-24 max-w-7xl mx-auto px-6">
+        <div class="glass rounded-3xl p-12 text-center relative overflow-hidden"
+            style="background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(219,39,119,0.15));">
+            <!-- Glow -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-violet-500/20 blur-3xl rounded-full">
+            </div>
 
-    .animation-delay-4000 {
-        animation-delay: 4s;
-    }
-</style>
-{% endblock %}
+            <div class="relative">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4">Ready to <span class="gradient-text">discover
+                        talent</span>?</h2>
+                <p class="text-white/60 mb-8 max-w-xl mx-auto">Start with your free account. No setup required — your AI
+                    engine is already loaded and ready.</p>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="{% url 'login' %}"
+                        class="btn bg-gradient-to-r from-violet-600 to-pink-600 border-0 text-white hover:opacity-90 btn-lg rounded-xl px-10 shadow-lg shadow-violet-900/40 gap-2">
+                        <i class="bi bi-rocket-takeoff"></i>
+                        Login to Platform
+                    </a>
+                    <a href="{% url 'register' %}"
+                        class="btn btn-outline btn-lg rounded-xl px-10 border-white/20 text-white hover:bg-white/5 gap-2">
+                        <i class="bi bi-person-plus"></i>
+                        Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         FOOTER
+    ════════════════════════════════════════════ -->
+    <footer class="border-t border-white/5 py-8">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-6 h-6 rounded bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center text-white font-black text-xs">
+                    Q</div>
+                <span class="text-sm text-white/40">Quizopedia ReportHub — AI-Integrated Talent Discovery
+                    Platform</span>
+            </div>
+            <div class="text-xs text-white/30">
+                Built with Django · Cohere AI · Custom ML Engine
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

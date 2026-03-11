@@ -5,5 +5,9 @@ djangorestframework
 djangorestframework-simplejwt
 weasyprint
 textblob
-weasyprint
+scikit-learn
+pandas
+joblib
 Pillow
+cohere>=5.0
+

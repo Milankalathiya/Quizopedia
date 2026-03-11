@@ -1,15 +1,139 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Create New Assessment</h2>
-    <form method="post" class="mt-3">
-        {% csrf_token %}
-        <div class="mb-3">
-            {{ form.as_p }}
+<div class="max-w-2xl mx-auto py-8 space-y-6">
+
+    <!-- Header -->
+    <div>
+        <div class="text-sm breadcrumbs text-base-content/50 mb-2">
+            <ul>
+                <li><a href="{% url 'recruiter_dashboard' %}">Dashboard</a></li>
+                <li>Create Assessment</li>
+            </ul>
         </div>
-        <button type="submit" class="btn btn-primary">Create Assessment</button>
-    </form>
-    <a href="{% url 'recruiter_dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+        <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+            Create New Assessment
+        </h1>
+        <p class="text-base-content/60 mt-1 text-sm">Fill in the details below. You can add questions after creating the assessment.</p>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body gap-6">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Title -->
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-semibold">Assessment Title <span class="text-error">*</span></span></label>
+                    <input type="text" name="{{ form.title.html_name }}" value="{{ form.title.value|default:'' }}"
+                        class="input input-bordered w-full {% if form.title.errors %}input-error{% endif %}"
+                        placeholder="e.g. Software Engineer Aptitude Test — Batch 2026" required>
+                    {% if form.title.errors %}<label class="label"><span class="label-text-alt text-error">{{ form.title.errors|join:", " }}</span></label>{% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="form-control">
+                    <label class="label"><span class="label-text font-semibold">Description</span><span class="label-text-alt">Optional</span></label>
+                    <textarea name="{{ form.description.html_name }}" rows="3"
+                        class="textarea textarea-bordered w-full"
+                        placeholder="What is this assessment about? What skills does it test?">{{ form.description.value|default:'' }}</textarea>
+                </div>
+
+                <!-- Type + Duration -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-semibold">Assessment Type <span class="text-error">*</span></span></label>
+                        <select name="{{ form.assessment_type.html_name }}" class="select select-bordered w-full">
+                            {% for value, label in form.fields.assessment_type.choices %}
+                            <option value="{{ value }}" {% if form.assessment_type.value == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="label"><span class="label-text-alt text-base-content/50">Personality & Hybrid types enable AI trait analysis</span></label>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-semibold">Duration (minutes) <span class="text-error">*</span></span></label>
+                        <input type="number" name="{{ form.duration_minutes.html_name }}" value="{{ form.duration_minutes.value|default:'60' }}"
+                            class="input input-bordered w-full" min="5" max="300" placeholder="60" required>
+                    </div>
+                </div>
+
+                <!-- Marks + Passing Marks + Max Attempts -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-semibold">Total Marks <span class="text-error">*</span></span></label>
+                        <input type="number" name="{{ form.total_marks.html_name }}" value="{{ form.total_marks.value|default:'100' }}"
+                            class="input input-bordered w-full" min="1" required>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-semibold">Passing Marks <span class="text-error">*</span></span></label>
+                        <input type="number" name="{{ form.passing_marks.html_name }}" value="{{ form.passing_marks.value|default:'40' }}"
+                            class="input input-bordered w-full" min="1" required>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text font-semibold">Max Attempts</span></label>
+                        <input type="number" name="{{ form.max_attempts.html_name }}" value="{{ form.max_attempts.value|default:'1' }}"
+                            class="input input-bordered w-full" min="1" max="10">
+                    </div>
+                </div>
+
+                <!-- Scheduling (optional) -->
+                <div class="collapse collapse-arrow border border-base-200 rounded-xl bg-base-50">
+                    <input type="checkbox" />
+                    <div class="collapse-title font-semibold text-sm flex items-center gap-2">
+                        <i class="bi bi-calendar-event text-primary"></i> Scheduling (Optional)
+                        <span class="text-xs font-normal text-base-content/50 ml-1">— Set open/close window for the exam</span>
+                    </div>
+                    <div class="collapse-content">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold">Opens At</span></label>
+                                <input type="datetime-local" name="{{ form.start_time.html_name }}"
+                                    value="{{ form.start_time.value|default:'' }}"
+                                    class="input input-bordered w-full">
+                                <label class="label"><span class="label-text-alt text-base-content/50">Leave blank = always open</span></label>
+                            </div>
+                            <div class="form-control">
+                                <label class="label"><span class="label-text font-semibold">Closes At</span></label>
+                                <input type="datetime-local" name="{{ form.end_time.html_name }}"
+                                    value="{{ form.end_time.value|default:'' }}"
+                                    class="input input-bordered w-full">
+                                <label class="label"><span class="label-text-alt text-base-content/50">Leave blank = never closes</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active toggle -->
+                <div class="form-control">
+                    <label class="label cursor-pointer justify-start gap-4">
+                        <input type="checkbox" name="{{ form.is_active.html_name }}" value="True"
+                            class="toggle toggle-success" {% if form.is_active.value != False %}checked{% endif %}>
+                        <div>
+                            <span class="label-text font-semibold">Active (visible to students)</span>
+                            <p class="text-xs text-base-content/50">Uncheck to keep this exam hidden until ready</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3 pt-2">
+                    <a href="{% url 'recruiter_dashboard' %}" class="btn btn-ghost gap-2">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary flex-1 gap-2">
+                        <i class="bi bi-plus-circle-fill"></i> Create Assessment & Add Questions
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Tip card -->
+    <div class="alert alert-info text-sm">
+        <i class="bi bi-lightbulb-fill text-lg"></i>
+        <span><strong>Tip:</strong> After creating, you'll be taken to the assessment page where you can bulk-add all your questions at once.</span>
+    </div>
+
 </div>
 {% endblock %}

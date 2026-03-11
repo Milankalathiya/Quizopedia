@@ -5,41 +5,140 @@ from django.contrib.auth.decorators import login_required
 from apps.dashboard.decorators import role_required
 from apps.accounts.models import User
 from apps.assessments.models import Assessment, StudentAssessment, StudentResponse, Option
-from apps.ai_engine.utils import analyze_text_response
+from apps.ai_engine.utils import analyze_text_response, get_personality_role, compute_peer_percentiles
 from apps.organizations.models import College
-from .forms import StudentUploadForm, StudentForm
-from .models import Student
 from .forms import StudentUploadForm, StudentForm
 from .models import Student
 import json
 import io
 import csv
 
-# ... keep upload_students ...
+
+@login_required
+@role_required(allowed_roles=[User.Role.STUDENT])
+def my_profile(request):
+    """Student's personal profile page with AI career analysis."""
+    try:
+        profile = request.user.student_profile
+    except Student.DoesNotExist:
+        messages.warning(request, "Please complete your profile.")
+        return redirect('student_dashboard')
+
+    # All assessment attempts
+    attempts = StudentAssessment.objects.filter(
+        student=request.user
+    ).select_related('assessment').order_by('-completed_at')
+
+    # Aggregate all AI trait scores across all descriptive responses
+    trait_totals = {'Creativity': 0, 'Discipline': 0, 'Teamwork': 0, 'Confidence': 0, 'Calmness': 0}
+    trait_counts = {t: 0 for t in trait_totals}
+
+    for attempt in attempts:
+        desc_responses = attempt.responses.filter(question__question_type='DESCRIPTIVE')
+        for resp in desc_responses:
+            if resp.ai_analysis_data and 'traits' in resp.ai_analysis_data:
+                for trait, score in resp.ai_analysis_data['traits'].items():
+                    if trait in trait_totals:
+                        trait_totals[trait] += score
+                        trait_counts[trait] += 1
+
+    traits_avg = {
+        t: round(trait_totals[t] / trait_counts[t], 1) if trait_counts[t] > 0 else 0.0
+        for t in trait_totals
+    }
+
+    # Overall career score: average of avg score across attempts + trait avg
+    score_vals = [a.percentage for a in attempts if a.percentage > 0]
+    avg_score_pct = round(sum(score_vals) / len(score_vals), 1) if score_vals else 0.0
+    overall_trait_avg = sum(traits_avg.values()) / len(traits_avg) * 10  # Scale to 100
+    career_score = round((avg_score_pct + overall_trait_avg) / 2, 1)
+
+    # Update career score in DB
+    profile.career_score = career_score
+    
+    # Generate Cohere recommendation if not cached or needs refresh
+    if not profile.career_recommendation or request.GET.get('refresh'):
+        try:
+            from apps.ai_engine.cohere_service import generate_career_recommendation
+            rec = generate_career_recommendation(
+                student_username=request.user.get_full_name() or request.user.username,
+                traits_avg=traits_avg,
+                score_pct=avg_score_pct,
+                branch=profile.branch,
+                attendance_pct=profile.attendance_percent,
+                review_notes=profile.review_notes
+            )
+            profile.career_recommendation = rec
+        except Exception as e:
+            print(f"[Career Rec Error]: {e}")
+    
+    profile.save(update_fields=['career_score', 'career_recommendation'])
+
+    # Personality → Career Role mapping (USP)
+    personality = get_personality_role(traits_avg) if any(v > 0 for v in traits_avg.values()) else None
+
+    # Peer Benchmarking (percentile vs college cohort)
+    college_id = getattr(request.user.college, 'id', None)
+    peer_percentiles = compute_peer_percentiles(traits_avg, college_id) if any(v > 0 for v in traits_avg.values()) else {}
+
+    return render(request, 'students/student_profile.html', {
+        'profile': profile,
+        'attempts': attempts,
+        'traits_avg': traits_avg,
+        'avg_score_pct': avg_score_pct,
+        'career_score': career_score,
+        'personality': personality,
+        'peer_percentiles': peer_percentiles,
+        'traits_json': json.dumps(list(traits_avg.values())),
+        'traits_labels_json': json.dumps(list(traits_avg.keys())),
+    })
+
 
 @login_required
 @role_required(allowed_roles=[User.Role.STUDENT])
 def student_assessment_list(request):
-    assessments = Assessment.objects.filter(is_active=True).order_by('-created_at')
-    
-    # Get IDs of assessments this student has already taken
-    taken_ids = StudentAssessment.objects.filter(
+    assessments = Assessment.objects.filter(is_active=True).select_related('company').order_by('-created_at')
+
+    # Get attempt counts per assessment for this student
+    from django.db.models import Count
+    attempts_qs = StudentAssessment.objects.filter(
         student=request.user
-    ).values_list('assessment_id', flat=True)
-    
+    ).values('assessment_id').annotate(count=Count('id'))
+    attempt_counts = {row['assessment_id']: row['count'] for row in attempts_qs}
+
+    # IDs where student has used ALL allowed attempts
+    taken_ids = set(
+        aid for aid, cnt in attempt_counts.items()
+        if cnt >= (assessments.filter(pk=aid).values_list('max_attempts', flat=True).first() or 1)
+    )
+
     return render(request, 'students/assessment_list.html', {
         'assessments': assessments,
-        'taken_ids': taken_ids
+        'taken_ids': taken_ids,
+        'attempt_counts': attempt_counts,
     })
 
 @login_required
 @role_required(allowed_roles=[User.Role.STUDENT])
 def exam_window(request, assessment_id):
     assessment = get_object_or_404(Assessment, pk=assessment_id, is_active=True)
-    
-    # Check if already attempted
-    if StudentAssessment.objects.filter(student=request.user, assessment=assessment).exists():
-        messages.warning(request, "You have already attempted this assessment.")
+
+    # ── Scheduling check ──────────────────────────────────────────────────
+    if not assessment.is_open:
+        status = assessment.status_display
+        if status == 'Upcoming':
+            from django.utils import timezone
+            messages.warning(request, f"This exam opens on {assessment.start_time.strftime('%b %d, %Y at %I:%M %p')}.")
+        elif status == 'Closed':
+            messages.error(request, "This exam window has closed.")
+        else:
+            messages.error(request, "This exam is not available.")
+        return redirect('student_assessment_list')
+
+    # ── Max attempts check ────────────────────────────────────────────────
+    attempt_count = StudentAssessment.objects.filter(student=request.user, assessment=assessment).count()
+    if attempt_count >= assessment.max_attempts:
+        messages.warning(request, f"You have used all {assessment.max_attempts} allowed attempt(s) for this exam.")
         return redirect('student_assessment_list')
 
     questions = assessment.questions.all().prefetch_related('options')
@@ -77,15 +176,30 @@ def exam_window(request, assessment_id):
             
             elif question.question_type == 'DESCRIPTIVE':
                 response.text_answer = text_answer
-                # AI Analysis
+                # AI Analysis — pass question text for relevance scoring
                 if text_answer:
-                    analysis = analyze_text_response(text_answer)
+                    analysis = analyze_text_response(
+                        text_answer,
+                        trait_focus=question.trait_focus or '',
+                        question_text=question.text
+                    )
                     response.ai_analysis_data = analysis
                     
-                    # Heuristic Grading for Descriptive (Experimental)
-                    # Give full marks for now if meaningful content resides
-                    if analysis.get('word_count', 0) > 5:
-                        response.marks_awarded = question.marks  # provisional full marks
+                    # FULLY AI-DRIVEN GRADING (USP)
+                    # The ML Engine's analysis physically affects the student's score
+                    traits = analysis.get('traits', {})
+                    if traits:
+                        # Calculate the average performance across all 5 AI traits (each 0-10)
+                        avg_trait_score = sum(traits.values()) / max(1, len(traits))
+                        # Scale the marks awarded proportional to the AI's assessment
+                        awarded = (float(avg_trait_score) / 10.0) * float(question.marks)
+                        response.marks_awarded = round(awarded, 2)
+                        
+                        # Set to correct if they scored more than 40% according to AI
+                        response.is_correct = avg_trait_score >= 4.0
+                        score_obtained += response.marks_awarded
+                    else:
+                        response.marks_awarded = 0
             
             response.save()
         
@@ -115,10 +229,22 @@ def result_detail(request, assessment_id):
         return redirect('student_assessment_list')
         
     responses = attempt.responses.select_related('question', 'selected_option').all()
-    
+
+    # Build per-response quality data for display
+    response_details = []
+    for resp in responses:
+        detail = {'response': resp}
+        if resp.ai_analysis_data:
+            detail['traits'] = resp.ai_analysis_data.get('traits', {})
+            detail['quality'] = resp.ai_analysis_data.get('quality', {})
+            detail['source'] = resp.ai_analysis_data.get('source', '')
+            detail['feedback'] = resp.ai_analysis_data.get('feedback', '')
+        response_details.append(detail)
+
     return render(request, 'students/result_detail.html', {
         'attempt': attempt,
-        'responses': responses
+        'responses': responses,
+        'response_details': response_details,
     })
 
 @login_required
@@ -176,21 +302,20 @@ def upload_students(request):
                             section=section
                         )
                         
-                        # Send Email
+                        # Send Email (default password is 'Student@123')
+                        default_password = 'Student@123'
                         try:
                             subject = "Welcome to Quizopedia - Your Credentials"
-                            message = f"""
-                            Dear {username},
+                            message = f"""Dear {username},
 
-                            Your student account has been created by your college.
-                            
-                            Login details:
-                            Username: {username}
-                            Password: {password}
-                            
-                            Please login at: {request.build_absolute_uri('/auth/login/')}
-                            and change your password immediately.
-                            """
+Your student account has been created by your college.
+
+Login details:
+  Username: {username}
+  Password: {default_password}
+
+Please login at: {request.build_absolute_uri('/auth/login/')}
+and change your password immediately."""
                             send_mail(subject, message, 'admin@quizopedia.com', [email], fail_silently=False)
                         except Exception as e:
                             print(f"Failed to send email to {email}: {e}")
@@ -242,8 +367,6 @@ def student_list(request):
     
     return render(request, 'students/student_list.html', {'students': students, 'college': college})
 
-@login_required
-@role_required(allowed_roles=[User.Role.COLLEGE, User.Role.ADMIN])
 @login_required
 @role_required(allowed_roles=[User.Role.COLLEGE, User.Role.ADMIN])
 def student_detail(request, student_id):
@@ -303,3 +426,48 @@ def bulk_delete_students(request):
             messages.warning(request, "No valid students found to delete.")
             
     return redirect('student_list')
+
+
+@login_required
+@role_required(allowed_roles=[User.Role.STUDENT])
+def refresh_career_recommendation(request):
+    """AJAX POST — regenerates Cohere career recommendation and returns JSON."""
+    from django.http import JsonResponse
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST required'}, status=405)
+
+    try:
+        profile = request.user.student_profile
+    except Student.DoesNotExist:
+        return JsonResponse({'error': 'Profile not found'}, status=404)
+
+    attempts = StudentAssessment.objects.filter(student=request.user)
+    trait_totals = {'Creativity': 0, 'Discipline': 0, 'Teamwork': 0, 'Confidence': 0, 'Calmness': 0}
+    trait_counts = {t: 0 for t in trait_totals}
+    for attempt in attempts:
+        for resp in attempt.responses.filter(question__question_type='DESCRIPTIVE'):
+            if resp.ai_analysis_data and 'traits' in resp.ai_analysis_data:
+                for trait, score in resp.ai_analysis_data['traits'].items():
+                    if trait in trait_totals:
+                        trait_totals[trait] += score
+                        trait_counts[trait] += 1
+
+    traits_avg = {t: round(trait_totals[t] / trait_counts[t], 1) if trait_counts[t] > 0 else 0.0 for t in trait_totals}
+    score_vals = [a.percentage for a in attempts if a.percentage > 0]
+    avg_score_pct = round(sum(score_vals) / len(score_vals), 1) if score_vals else 0.0
+
+    try:
+        from apps.ai_engine.cohere_service import generate_career_recommendation
+        rec = generate_career_recommendation(
+            student_username=request.user.get_full_name() or request.user.username,
+            traits_avg=traits_avg,
+            score_pct=avg_score_pct,
+            branch=profile.branch,
+            attendance_pct=profile.attendance_percent,
+            review_notes=profile.review_notes,
+        )
+        profile.career_recommendation = rec
+        profile.save(update_fields=['career_recommendation'])
+        return JsonResponse({'recommendation': rec})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)

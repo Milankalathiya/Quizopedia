@@ -1,9 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.http import JsonResponse
 from apps.dashboard.decorators import role_required
 from apps.accounts.models import User
 from .forms import AssessmentForm, QuestionForm, OptionFormSet
-from .models import Assessment, Question, StudentAssessment
+from .models import Assessment, Question, Option, StudentAssessment
+import json
 
 @login_required
 @role_required(allowed_roles=[User.Role.RECRUITER, User.Role.ADMIN])
@@ -92,3 +95,123 @@ def assessment_results(request, pk):
         'assessment': assessment,
         'attempts': attempts
     })
+
+import csv
+import io
+
+@login_required
+@role_required(allowed_roles=[User.Role.RECRUITER, User.Role.ADMIN])
+def bulk_add_questions(request, pk):
+    """
+    Accepts a POST with a CSV file and bulk-creates all
+    Question + Option objects in one shot.
+    """
+    assessment = get_object_or_404(Assessment, pk=pk)
+    if assessment.company != request.user.company and not request.user.is_superuser:
+        return redirect('recruiter_dashboard')
+
+    if request.method == 'POST' and request.FILES.get('csv_file'):
+        csv_file = request.FILES['csv_file']
+        
+        if not csv_file.name.endswith('.csv'):
+            messages.error(request, 'Please upload a valid CSV file.')
+            return redirect('assessment_detail', pk=pk)
+
+        try:
+            data_set = csv_file.read().decode('UTF-8')
+            io_string = io.StringIO(data_set)
+            reader = csv.DictReader(io_string)
+
+            created_count = 0
+            for row in reader:
+                text = row.get('QuestionText', '').strip()
+                if not text:
+                    continue
+                
+                q_type = row.get('QuestionType', 'MCQ').strip().upper()
+                if q_type not in ['MCQ', 'DESCRIPTIVE']:
+                    q_type = 'MCQ'
+                    
+                matches_trait = row.get('TraitFocus', '').strip()
+                
+                try:
+                    marks_val = int(row.get('Marks', 1))
+                except (ValueError, TypeError):
+                    marks_val = 1
+                
+                marks = max(1, marks_val)
+
+                question = Question.objects.create(
+                    assessment=assessment,
+                    text=text,
+                    question_type=q_type,
+                    marks=marks,
+                    trait_focus=matches_trait or None,
+                    order=assessment.questions.count()
+                )
+
+                if question.question_type == Question.QuestionType.MCQ:
+                    opt1 = row.get('Option1', '').strip()
+                    opt2 = row.get('Option2', '').strip()
+                    opt3 = row.get('Option3', '').strip()
+                    opt4 = row.get('Option4', '').strip()
+                    
+                    correct_opt = str(row.get('CorrectOption', '1')).strip()
+                    
+                    options_data = [
+                        (opt1, correct_opt == '1'),
+                        (opt2, correct_opt == '2'),
+                        (opt3, correct_opt == '3'),
+                        (opt4, correct_opt == '4'),
+                    ]
+                    
+                    for opt_text, is_correct in options_data:
+                        if opt_text:
+                            Option.objects.create(
+                                question=question,
+                                text=opt_text,
+                                is_correct=is_correct
+                            )
+
+                created_count += 1
+                
+            messages.success(request, f'Successfully added {created_count} question(s) to "{assessment.title}".')
+            
+        except Exception as e:
+            messages.error(request, f'Error parsing CSV file: {str(e)}. Please check the format.')
+            
+        return redirect('assessment_detail', pk=pk)
+
+    return redirect('assessment_detail', pk=pk)
+
+
+@login_required
+@role_required(allowed_roles=[User.Role.RECRUITER, User.Role.ADMIN])
+def delete_question(request, pk, qpk):
+    """Deletes a single question from an assessment."""
+    assessment = get_object_or_404(Assessment, pk=pk)
+    question = get_object_or_404(Question, pk=qpk, assessment=assessment)
+
+    if assessment.company != request.user.company and not request.user.is_superuser:
+        return redirect('recruiter_dashboard')
+
+    if request.method == 'POST':
+        question.delete()
+        messages.success(request, 'Question deleted.')
+
+    return redirect('assessment_detail', pk=pk)
+
+
+@login_required  
+@role_required(allowed_roles=[User.Role.RECRUITER, User.Role.ADMIN])
+def toggle_assessment_active(request, pk):
+    """Toggles is_active flag on an assessment."""
+    assessment = get_object_or_404(Assessment, pk=pk)
+    if assessment.company != request.user.company and not request.user.is_superuser:
+        return redirect('recruiter_dashboard')
+    if request.method == 'POST':
+        assessment.is_active = not assessment.is_active
+        assessment.save(update_fields=['is_active'])
+        status = "activated" if assessment.is_active else "deactivated"
+        messages.success(request, f'Assessment "{assessment.title}" {status}.')
+    return redirect('assessment_detail', pk=pk)

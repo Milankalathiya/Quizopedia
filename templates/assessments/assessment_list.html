@@ -1,19 +1,102 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>My Assessments</h2>
-    <ul class="list-group mt-3">
-        {% for assessment in assessments %}
-        <a href="{% url 'assessment_detail' assessment.pk %}"
-            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-            {{ assessment.title }} ({{ assessment.assessment_type }})
-            <span class="badge bg-primary rounded-pill">{{ assessment.duration_minutes }} mins</span>
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-base-100 p-6 rounded-2xl shadow-sm border border-base-200">
+        <div>
+            <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                My Assessments
+            </h1>
+            <p class="text-base-content/60 text-sm mt-1">All exams created by your company.</p>
+        </div>
+        <a href="{% url 'assessment_create' %}" class="btn btn-primary gap-2 shadow-md">
+            <i class="bi bi-plus-lg"></i> Create New Assessment
         </a>
-        {% empty %}
-        <li class="list-group-item">No assessments found.</li>
+    </div>
+
+    <!-- Assessment Cards -->
+    {% if assessments %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {% for assessment in assessments %}
+        <div class="card bg-base-100 border border-base-200 shadow-sm hover:shadow-md hover:border-primary/40 transition-all group">
+            <div class="card-body">
+
+                <!-- Top row: type badge + active status -->
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap gap-1">
+                        <span class="badge badge-outline badge-sm">
+                            {{ assessment.get_assessment_type_display }}
+                        </span>
+                        {% if assessment.assessment_type == 'PERSONALITY' or assessment.assessment_type == 'HYBRID' %}
+                        <span class="badge badge-accent badge-xs gap-1"><i class="bi bi-cpu"></i> AI</span>
+                        {% endif %}
+                    </div>
+                    {% if assessment.is_active %}
+                    <span class="badge badge-success gap-1 text-xs shrink-0">
+                        <span class="inline-block w-1.5 h-1.5 bg-success-content rounded-full animate-ping"></span> Active
+                    </span>
+                    {% else %}
+                    <span class="badge badge-ghost text-xs shrink-0">Inactive</span>
+                    {% endif %}
+                </div>
+
+                <!-- Title -->
+                <h2 class="card-title text-base leading-snug">{{ assessment.title }}</h2>
+                <p class="text-xs text-base-content/50 line-clamp-2">{{ assessment.description|default:"No description." }}</p>
+
+                <!-- Stats row -->
+                <div class="grid grid-cols-3 gap-2 text-xs text-center mt-2">
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-primary">{{ assessment.duration_minutes }}m</div>
+                        <div class="opacity-60">Duration</div>
+                    </div>
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-secondary">{{ assessment.total_marks }}</div>
+                        <div class="opacity-60">Marks</div>
+                    </div>
+                    <div class="bg-base-200 rounded-lg p-2">
+                        <div class="font-bold text-accent">{{ assessment.questions.count }}</div>
+                        <div class="opacity-60">Questions</div>
+                    </div>
+                </div>
+
+                <!-- Scheduling info -->
+                {% if assessment.start_time or assessment.end_time %}
+                <div class="text-xs text-base-content/40 mt-1 space-y-0.5">
+                    {% if assessment.start_time %}<p>📅 Opens: {{ assessment.start_time|date:"M d, Y H:i" }}</p>{% endif %}
+                    {% if assessment.end_time %}<p>⏰ Closes: {{ assessment.end_time|date:"M d, Y H:i" }}</p>{% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="card-actions mt-3 flex gap-2">
+                    <a href="{% url 'assessment_detail' assessment.pk %}" class="btn btn-primary btn-sm flex-1 gap-1">
+                        <i class="bi bi-pencil-square"></i> Manage
+                    </a>
+                    <a href="{% url 'assessment_results' assessment.pk %}" class="btn btn-outline btn-sm gap-1">
+                        <i class="bi bi-bar-chart-line"></i> Results
+                    </a>
+                </div>
+            </div>
+        </div>
         {% endfor %}
-    </ul>
-    <a href="{% url 'recruiter_dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="card bg-base-100 border border-base-200 shadow-sm">
+        <div class="card-body text-center py-20">
+            <div class="text-6xl mb-4">📂</div>
+            <h3 class="text-xl font-bold">No Assessments Yet</h3>
+            <p class="text-base-content/50 text-sm mt-1 mb-6">Create your first assessment to start screening candidates.</p>
+            <a href="{% url 'assessment_create' %}" class="btn btn-primary mx-auto gap-2">
+                <i class="bi bi-plus-lg"></i> Create Assessment
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
 </div>
 {% endblock %}

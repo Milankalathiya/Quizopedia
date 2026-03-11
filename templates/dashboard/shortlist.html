@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-base-100 p-6 rounded-2xl shadow-sm border border-base-200 flex justify-between items-center">
+        <div>
+            <h1
+                class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                My Shortlist
+            </h1>
+            <p class="text-base-content/60 text-sm mt-1">Candidates you've bookmarked for further review</p>
+        </div>
+        <a href="{% url 'candidate_search' %}" class="btn btn-ghost btn-sm gap-2">
+            <i class="bi bi-search"></i> Search More
+        </a>
+    </div>
+
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body">
+            {% if shortlisted %}
+            <div class="space-y-4">
+                {% for item in shortlisted %}
+                <div class="border border-base-200 rounded-xl p-4 hover:shadow-md transition-shadow">
+                    <div class="flex flex-col md:flex-row justify-between gap-4">
+                        <div class="flex gap-4 items-start">
+                            <div class="avatar placeholder">
+                                <div
+                                    class="bg-primary/10 text-primary rounded-full w-12 font-bold flex items-center justify-center">
+                                    {{ item.attempt.student.username|slice:":2"|upper }}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-bold">{{ item.attempt.student.get_full_name|default:item.attempt.student.username }}</h3>
+                                <p class="text-xs text-base-content/50">
+                                    {{ item.attempt.student.college.name|default:"—" }} &bull;
+                                    Shortlisted {{ item.shortlisted_at|date:"M d, Y" }}
+                                </p>
+                                <div class="flex flex-wrap gap-1 mt-1">
+                                    <span class="badge badge-outline badge-sm">{{ item.attempt.assessment.title }}</span>
+                                    {% if item.attempt.passed %}
+                                    <span class="badge badge-success badge-sm">Passed</span>
+                                    {% else %}
+                                    <span class="badge badge-error badge-sm">Failed</span>
+                                    {% endif %}
+                                    <span class="badge badge-ghost badge-sm">{{ item.attempt.percentage|floatformat:1 }}%</span>
+                                </div>
+                                {% if item.notes %}
+                                <p class="text-xs mt-2 italic text-base-content/60">📝 {{ item.notes }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex gap-2 items-center shrink-0">
+                            <a href="{% url 'result_detail' item.attempt.pk %}" class="btn btn-outline btn-sm gap-1">
+                                <i class="bi bi-eye"></i> View Result
+                            </a>
+                            <form method="post" action="{% url 'shortlist_toggle' item.attempt.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-error btn-outline btn-sm gap-1"
+                                    title="Remove from shortlist">
+                                    <i class="bi bi-bookmark-x"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-16 text-base-content/40">
+                <i class="bi bi-bookmark text-5xl"></i>
+                <p class="mt-3 font-semibold">No shortlisted candidates yet</p>
+                <p class="text-sm mb-4">Find and bookmark candidates from the search page.</p>
+                <a href="{% url 'candidate_search' %}" class="btn btn-primary btn-sm">Search Candidates</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

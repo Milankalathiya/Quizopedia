@@ -10,5 +10,6 @@ urlpatterns = [
     path('recruiter/shortlist/<int:attempt_id>/toggle/', views.shortlist_toggle, name='shortlist_toggle'),
     path('college/', views.college_dashboard, name='college_dashboard'),
     path('student/', views.student_dashboard, name='student_dashboard'),
+    path('support/', views.help_support, name='help_support'),
 ]
 

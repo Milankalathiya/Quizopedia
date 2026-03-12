@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-700">
+    <div class="text-center space-y-4">
+        <h1 class="text-4xl font-black text-primary"><i class="bi bi-headset mr-2"></i>Help & Support</h1>
+        <p class="text-base-content/60 text-lg">How can we assist you today?</p>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="card bg-base-100 shadow-xl border border-base-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-primary to-secondary p-4 text-white font-bold">
+            <i class="bi bi-question-circle mr-2"></i> Frequently Asked Questions
+        </div>
+        <div class="p-4 space-y-2">
+            <div class="collapse collapse-plus bg-base-200">
+                <input type="radio" name="support-faq" checked="checked" />
+                <div class="collapse-title text-sm font-bold">
+                    How is my Career Score calculated?
+                </div>
+                <div class="collapse-content text-sm opacity-80">
+                    <p>Your Career Score is a weighted average of your academic performance (exam attempts) and your AI-analyzed behavioral traits (Creativity, Discipline, etc.). Consistent high scores and diverse trait strengths lead to a higher score.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-base-200">
+                <input type="radio" name="support-faq" />
+                <div class="collapse-title text-sm font-bold">
+                    Can I retake an assessment?
+                </div>
+                <div class="collapse-content text-sm opacity-80">
+                    <p>Retake policies depend on the specific exam settings set by the Recruiter or College. Generally, internal platform modules allow retakes, while recruitment tests are one-time only.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-base-200">
+                <input type="radio" name="support-faq" />
+                <div class="collapse-title text-sm font-bold">
+                    How do I download my Career Report?
+                </div>
+                <div class="collapse-content text-sm opacity-80">
+                    <p>Go to "My Profile" and look for the "Download PDF Report" button at the bottom of the page. This report contains your full AI trait analysis and performance history.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Blocks -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card bg-base-100 shadow-xl border border-base-200 p-8 text-center hover:scale-105 transition-transform">
+            <div class="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-envelope-at text-2xl text-primary"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Email Support</h3>
+            <p class="text-sm text-base-content/60 mb-4">Response within 24 hours</p>
+            <a href="mailto:support@quizopedia.com" class="btn btn-primary btn-sm btn-outline">support@quizopedia.com</a>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl border border-base-200 p-8 text-center hover:scale-105 transition-transform">
+            <div class="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="bi bi-chat-dots text-2xl text-secondary"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">Instant Chat</h3>
+            <p class="text-sm text-base-content/60 mb-4">Available Mon-Fri, 9am-6pm</p>
+            <button class="btn btn-secondary btn-sm btn-outline">Start Live Chat</button>
+        </div>
+    </div>
+
+    <!-- Report an Issue -->
+    <div class="card bg-base-100 shadow-xl border border-base-200">
+        <div class="card-body">
+            <h2 class="card-title text-primary"><i class="bi bi-bug mr-2"></i>Report a Technical Issue</h2>
+            <p class="text-sm text-base-content/60">Encountered a bug? Describe it below and our team will investigate.</p>
+            <form class="space-y-4 mt-4">
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Select Category</span></label>
+                    <select class="select select-bordered select-sm w-full">
+                        <option>Login/Account Issue</option>
+                        <option>Exam Rendering Bug</option>
+                        <option>AI Analysis Accuracy</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label"><span class="label-text">Description</span></label>
+                    <textarea class="textarea textarea-bordered h-24" placeholder="Briefly explain what went wrong..."></textarea>
+                </div>
+                <button type="button" onclick="alert('Demo Message: This report has been sent to the developers!')" class="btn btn-primary btn-sm">Submit Report</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

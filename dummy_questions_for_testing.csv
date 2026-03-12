@@ -1,0 +1,9 @@
+QuestionText,QuestionType,TraitFocus,Marks,Option1,Option2,Option3,Option4,CorrectOption
+"What is the time complexity of binary search?","MCQ","LOGIC",2,"O(1)","O(n)","O(log n)","O(n^2)","O(log n)"
+"Which design pattern ensures a class has only one instance?","MCQ","LOGIC",2,"Factory","Singleton","Observer","Decorator","Singleton"
+"Describe a time you had to resolve a conflict within your team.","DESCRIPTIVE","TEAMWORK",5,"","","","",""
+"Explain how you prioritize tasks when you have multiple tight deadlines.","DESCRIPTIVE","DISCIPLINE",5,"","","","",""
+"If a relational database starts experiencing slow query performance, what are three steps you would take to optimize it?","DESCRIPTIVE","LOGIC",6,"","","","",""
+"Which HTTP method is typically used to create a new resource?","MCQ","LOGIC",2,"GET","PUT","POST","DELETE","POST"
+"How do you ensure you stay calm and focused during a production server outage?","DESCRIPTIVE","CALMNESS",6,"","","","",""
+"Tell us about a time you came up with a creative solution to a difficult technical problem.","DESCRIPTIVE","CREATIVITY",6,"","","","",""

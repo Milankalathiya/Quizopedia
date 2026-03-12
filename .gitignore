@@ -35,3 +35,7 @@ staticfiles/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# AI Models & Datasets
+apps/ai_engine/ml/*.pkl
+apps/ai_engine/ml/*.csv

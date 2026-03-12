@@ -248,3 +248,7 @@ def shortlist_view(request):
         'shortlisted': shortlisted,
     })
 
+@login_required
+def help_support(request):
+    """Help & Support page."""
+    return render(request, 'dashboard/support.html')

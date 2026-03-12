@@ -118,24 +118,27 @@ def bulk_add_questions(request, pk):
             return redirect('assessment_detail', pk=pk)
 
         try:
-            data_set = csv_file.read().decode('UTF-8')
+            data_set = csv_file.read().decode('utf-8-sig') # Fixes Excel BOM issue (\ufeff)
             io_string = io.StringIO(data_set)
             reader = csv.DictReader(io_string)
 
             created_count = 0
             for row in reader:
-                text = row.get('QuestionText', '').strip()
+                # Handle possible varying case in headers if user typed them manually
+                row_lower = {k.strip().lower(): v for k, v in row.items() if k}
+                
+                text = row_lower.get('questiontext', '').strip()
                 if not text:
                     continue
                 
-                q_type = row.get('QuestionType', 'MCQ').strip().upper()
+                q_type = row_lower.get('questiontype', 'MCQ').strip().upper()
                 if q_type not in ['MCQ', 'DESCRIPTIVE']:
                     q_type = 'MCQ'
                     
-                matches_trait = row.get('TraitFocus', '').strip()
+                matches_trait = row_lower.get('traitfocus', '').strip()
                 
                 try:
-                    marks_val = int(row.get('Marks', 1))
+                    marks_val = int(row_lower.get('marks', 1))
                 except (ValueError, TypeError):
                     marks_val = 1
                 
@@ -151,18 +154,18 @@ def bulk_add_questions(request, pk):
                 )
 
                 if question.question_type == Question.QuestionType.MCQ:
-                    opt1 = row.get('Option1', '').strip()
-                    opt2 = row.get('Option2', '').strip()
-                    opt3 = row.get('Option3', '').strip()
-                    opt4 = row.get('Option4', '').strip()
+                    opt1 = row_lower.get('option1', '').strip()
+                    opt2 = row_lower.get('option2', '').strip()
+                    opt3 = row_lower.get('option3', '').strip()
+                    opt4 = row_lower.get('option4', '').strip()
                     
-                    correct_opt = str(row.get('CorrectOption', '1')).strip()
+                    correct_opt = str(row_lower.get('correctoption', '1')).strip()
                     
                     options_data = [
-                        (opt1, correct_opt == '1'),
-                        (opt2, correct_opt == '2'),
-                        (opt3, correct_opt == '3'),
-                        (opt4, correct_opt == '4'),
+                        (opt1, correct_opt == '1' or correct_opt.lower() == opt1.lower()),
+                        (opt2, correct_opt == '2' or correct_opt.lower() == opt2.lower()),
+                        (opt3, correct_opt == '3' or correct_opt.lower() == opt3.lower()),
+                        (opt4, correct_opt == '4' or correct_opt.lower() == opt4.lower()),
                     ]
                     
                     for opt_text, is_correct in options_data:
